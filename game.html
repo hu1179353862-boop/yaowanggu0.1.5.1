@@ -1,0 +1,3132 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#09090b">
+<title>洞府 · 药王谷</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+tailwind.config={darkMode:'class',theme:{extend:{
+  fontFamily:{sans:['"Noto Sans SC"','Inter','system-ui','sans-serif'],mono:['"JetBrains Mono"','monospace']},
+  colors:{obsidian:'#09090b',surface:'#111116',card:'#16161e',line:'#272734',accent:'#8b5cf6',accentGlow:'#a78bfa'}
+}}}
+</script>
+<style>
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:#09090b}
+::-webkit-scrollbar-thumb{background:#272734;border-radius:9999px}
+.glass-panel{background:rgba(22,22,30,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.08)}
+.glow-border{box-shadow:0 0 25px -5px rgba(139,92,246,.18)}
+.act-btn{padding:9px 5px;border-radius:10px;background:#131316;border:1px solid #27272a;color:#a1a1aa;font-size:10px;cursor:pointer;text-align:center;transition:.15s;display:flex;flex-direction:column;align-items:center;gap:3px}
+.act-btn:hover{background:#18181b;color:#e4e4e7;border-color:rgba(139,92,246,.4)}
+.act-btn.primary{background:rgba(139,92,246,.12);color:#c4b5fd;border-color:rgba(139,92,246,.4)}
+.act-btn.battle{background:rgba(192,38,211,.12);color:#f0abfc;border-color:rgba(192,38,211,.4)}
+.shop-item{padding:10px;border-radius:10px;background:#0b0b0f;border:1px solid #27272a;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px}
+.shop-item:hover{border-color:rgba(139,92,246,.4)}
+
+.map-shell{position:relative;width:100%}
+.map-viewport{position:relative;width:100%;height:300px;overflow:hidden;border-radius:12px;background:#0b0b0f;border:1px solid #1f1f28;cursor:grab;touch-action:none}
+.map-viewport.dragging{cursor:grabbing}
+.map-canvas{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.map-node{position:absolute;border-radius:12px;background:#131316;border:1px solid #27272a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;transition:background .15s,border-color .15s,color .15s;color:#a1a1aa;z-index:1;user-select:none}
+.map-node:hover{background:#18181b;border-color:rgba(139,92,246,.4);color:#e4e4e7}
+.map-node.here{background:rgba(139,92,246,.15);border-color:rgba(139,92,246,.6);color:#c4b5fd;box-shadow:0 0 20px -5px rgba(139,92,246,.4)}
+.map-node.sect{border-color:rgba(16,185,129,.3)}
+.map-node.out{border-color:rgba(244,63,94,.25)}
+.map-zoom-txt{position:absolute;left:8px;bottom:8px;font-size:10px;font-family:"JetBrains Mono",monospace;color:#52525b;z-index:5;pointer-events:none}
+</style>
+</head>
+<body class="bg-[#09090b] text-zinc-100 font-sans antialiased min-h-screen selection:bg-violet-500/30 selection:text-violet-200 overflow-x-hidden">
+
+<div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+  <div class="absolute -top-32 -left-32 w-96 h-96 bg-violet-600/15 rounded-full blur-[120px]"></div>
+  <div class="absolute top-1/2 -right-32 w-96 h-96 bg-indigo-600/10 rounded-full blur-[130px]"></div>
+</div>
+
+<div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+<header class="sticky top-0 z-30 border-b border-zinc-800/80 bg-[#09090b]/80 backdrop-blur-xl">
+  <div class="max-w-[1500px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5">
+      <button onclick="location.href='index.html'" class="w-8 h-8 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-white transition">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+      </button>
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-violet-600/25">
+        <i data-lucide="sprout" class="w-4 h-4 text-white"></i>
+      </div>
+      <div>
+        <div class="flex items-center gap-1.5">
+          <h1 id="hdr-name" class="font-bold text-sm text-white">姜沅</h1>
+          <span id="hdr-realm" class="text-[9px] font-mono px-1.5 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30">炼气一层</span>
+        </div>
+        <p id="hdr-loc" class="text-[10px] text-zinc-400">洞府 · 中央大厅</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5">
+      <button onclick="openQuestPage()" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[11px] text-zinc-300 flex items-center gap-1 transition">
+        <i data-lucide="scroll-text" class="w-3.5 h-3.5 text-amber-400"></i><span class="hidden sm:inline">主线</span>
+      </button>
+      <button onclick="openSavePage()" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[11px] text-zinc-300 flex items-center gap-1 transition">
+        <i data-lucide="save" class="w-3.5 h-3.5 text-violet-400"></i><span class="hidden sm:inline">存档</span>
+      </button>
+      <button onclick="openPanelPage()" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[11px] text-zinc-300 flex items-center gap-1 transition">
+        <i data-lucide="layout-dashboard" class="w-3.5 h-3.5 text-sky-400"></i><span class="hidden sm:inline">面板</span>
+      </button>
+      <button onclick="location.href='settings.html'" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[11px] text-zinc-300 flex items-center gap-1 transition">
+        <i data-lucide="settings" class="w-3.5 h-3.5 text-zinc-400"></i>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="sticky top-14 z-20 border-b border-zinc-800/60 bg-[#0b0b0f]/90 backdrop-blur-xl">
+  <div class="max-w-[1500px] mx-auto px-3 sm:px-5 py-1.5 flex items-center justify-between gap-3 text-[10px] font-mono">
+    <span id="clock-txt" class="text-zinc-400">仙历0800年07月05日 06:00</span>
+    <span id="clock-sub" class="text-violet-400">秋 · 第25候 · 第5日 · 黎明</span>
+  </div>
+</div>
+
+<main class="relative z-10 max-w-[1500px] mx-auto px-3 sm:px-5 py-4">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+    <div class="lg:col-span-7 space-y-4">
+      <div class="glass-panel rounded-2xl p-4 sm:p-5 glow-border min-h-[420px] flex flex-col">
+        <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-zinc-800/80">
+          <div class="flex items-center gap-2">
+            <i data-lucide="scroll" class="w-4 h-4 text-violet-400"></i>
+            <span id="page-loc" class="text-xs font-semibold text-zinc-200">中央大厅</span>
+            <span id="page-safe" class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">安全区</span>
+          </div>
+          <span id="page-time" class="text-[10px] font-mono text-zinc-500">06:00</span>
+        </div>
+        <div id="page-body" class="text-sm leading-relaxed text-zinc-300 space-y-3 flex-1"></div>
+        <div id="page-sys" class="mt-4 p-3 rounded-xl bg-zinc-950/70 border-l-2 border-violet-500/60 text-[11px] font-mono text-zinc-400 space-y-1"></div>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-3.5">
+        <div class="flex items-center justify-between mb-2.5">
+          <div class="flex items-center gap-2">
+            <i data-lucide="hand" class="w-4 h-4 text-emerald-400"></i>
+            <span class="text-xs font-semibold text-zinc-200">行动</span>
+          </div>
+          <span id="act-hint" class="text-[10px] font-mono text-zinc-600">—</span>
+        </div>
+        <div id="actions" class="grid grid-cols-3 sm:grid-cols-4 gap-1.5"></div>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-3.5">
+        <div class="flex items-center justify-between mb-2.5">
+          <div class="flex items-center gap-2">
+            <i data-lucide="map" class="w-4 h-4 text-emerald-400"></i>
+            <span class="text-xs font-semibold text-zinc-200">地图</span>
+            <span id="map-loc-tag" class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300 border border-violet-500/30">洞府</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <button id="mapZoomOut" class="w-7 h-7 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center transition">
+              <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+            </button>
+            <button id="mapZoomIn" class="w-7 h-7 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center transition">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            </button>
+            <button id="mapReset" class="w-7 h-7 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center transition">
+              <i data-lucide="locate-fixed" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+        <div id="loc-bar" class="mb-2"></div>
+        <div class="map-shell">
+          <div class="map-viewport" id="mapViewport">
+            <div class="map-canvas" id="mapCanvas"></div>
+            <div class="map-zoom-txt" id="mapZoomTxt">100%</div>
+          </div>
+        </div>
+        <div class="mt-2 text-[10px] text-zinc-600 text-center">点大地点直接进入 · 点当前地点看内部</div>
+      </div>
+    </div>
+
+    <div class="lg:col-span-5 space-y-3">
+
+      <div class="glass-panel rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between pb-2 border-b border-zinc-800/80">
+          <div class="flex items-center gap-2">
+            <i data-lucide="activity" class="w-4 h-4 text-violet-400"></i>
+            <span class="text-xs font-semibold text-zinc-200">身体</span>
+          </div>
+          <span id="s-mood" class="text-[10px] font-mono text-zinc-500">好奇</span>
+        </div>
+        <div class="space-y-2 text-[11px]">
+          <div>
+            <div class="flex justify-between mb-1"><span class="text-zinc-500">体魄</span><span id="s-hp" class="font-mono text-zinc-200">10 / 100</span></div>
+            <div class="h-1.5 rounded-full bg-zinc-800 overflow-hidden"><div id="s-hp-bar" class="h-full bg-gradient-to-r from-rose-600 to-rose-400" style="width:10%"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between mb-1"><span class="text-zinc-500">灵力</span><span id="s-mp" class="font-mono text-zinc-200">0 / 100</span></div>
+            <div class="h-1.5 rounded-full bg-zinc-800 overflow-hidden"><div id="s-mp-bar" class="h-full bg-gradient-to-r from-sky-600 to-sky-400" style="width:0%"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between mb-1"><span class="text-zinc-500">饥饿</span><span id="s-hunger" class="font-mono text-zinc-200">70 / 100</span></div>
+            <div class="h-1.5 rounded-full bg-zinc-800 overflow-hidden"><div id="s-hunger-bar" class="h-full bg-gradient-to-r from-amber-600 to-amber-400" style="width:70%"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between mb-1"><span class="text-zinc-500">亲密</span><span id="s-love" class="font-mono text-zinc-200">20 / 100</span></div>
+            <div class="h-1.5 rounded-full bg-zinc-800 overflow-hidden"><div id="s-love-bar" class="h-full bg-gradient-to-r from-pink-600 to-pink-400" style="width:20%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-3.5 space-y-2">
+        <div class="flex items-center justify-between pb-2 border-b border-zinc-800/80">
+          <div class="flex items-center gap-2">
+            <i data-lucide="droplets" class="w-4 h-4 text-cyan-400"></i>
+            <span class="text-xs font-semibold text-zinc-200">身上</span>
+          </div>
+          <span id="s-fluid-tier" class="text-[10px] font-mono text-zinc-500">干净</span>
+        </div>
+        <div id="fluid-panel"></div>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-3.5 space-y-1.5 text-[11px]">
+        <div class="flex items-center gap-2 pb-2 border-b border-zinc-800/80">
+          <i data-lucide="gem" class="w-4 h-4 text-amber-400"></i>
+          <span class="text-xs font-semibold text-zinc-200">资源</span>
+        </div>
+        <div class="flex justify-between"><span class="text-zinc-500">灵点</span><span id="s-ling" class="font-mono text-violet-300">0</span></div>
+        <div class="flex justify-between"><span class="text-zinc-500">炼气蜜</span><span id="s-honey" class="font-mono text-zinc-200">0 滴</span></div>
+        <div class="flex justify-between"><span class="text-zinc-500">灵石</span><span id="s-stone" class="font-mono text-zinc-200">空</span></div>
+        <div class="flex justify-between"><span class="text-zinc-500">贡献点</span><span id="s-contrib" class="font-mono text-zinc-200">0</span></div>
+        <div class="flex justify-between"><span class="text-zinc-500">交合场次</span><span id="s-union" class="font-mono text-zinc-200">0</span></div>
+        <div class="flex justify-between"><span class="text-zinc-500">暴露值</span><span id="s-expo" class="font-mono text-zinc-200">0 / 100</span></div>
+        <div class="flex justify-between"><span class="text-zinc-500">淫荡声望</span><span id="s-fame" class="font-mono text-zinc-200">0 / 100</span></div>
+        <div class="flex justify-between"><span class="text-zinc-500">袭击概率</span><span id="s-assault" class="font-mono text-rose-300">0%</span></div>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-3.5 space-y-1.5 text-[11px]">
+        <div class="flex items-center gap-2 pb-2 border-b border-zinc-800/80">
+          <i data-lucide="scroll-text" class="w-4 h-4 text-amber-400"></i>
+          <span class="text-xs font-semibold text-zinc-200">主线</span>
+        </div>
+        <div class="flex justify-between"><span class="text-zinc-500">当前</span><span id="s-quest" class="font-mono text-zinc-200">M1 · 谷训碑</span></div>
+        <div class="flex justify-between"><span class="text-zinc-500">进度</span><span id="s-quest-n" class="font-mono text-zinc-200">1 / 7</span></div>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-3.5 space-y-1.5 text-[11px]">
+        <div class="flex items-center gap-2 pb-2 border-b border-zinc-800/80">
+          <i data-lucide="leaf" class="w-4 h-4 text-emerald-400"></i>
+          <span class="text-xs font-semibold text-zinc-200">灵植</span>
+        </div>
+        <div class="flex justify-between"><span class="text-zinc-500">本命</span><span id="s-plant" class="font-mono text-zinc-200">小藤</span></div>
+        <div class="flex justify-between"><span class="text-zinc-500">品阶</span><span id="s-tier" class="font-mono text-amber-300">六品</span></div>
+        <div class="flex justify-between"><span class="text-zinc-500">年份</span><span id="s-year" class="font-mono text-zinc-200">845 年</span></div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<div id="modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+  <div class="glass-panel rounded-2xl w-full max-w-lg max-h-[80vh] overflow-hidden flex flex-col">
+    <div class="p-4 border-b border-zinc-800/80 flex items-center justify-between">
+      <h3 id="modal-title" class="text-sm font-semibold text-zinc-100">面板</h3>
+      <button onclick="closeModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+    <div id="modal-body" class="p-4 overflow-y-auto text-xs text-zinc-300 space-y-2"></div>
+  </div>
+</div>
+
+<script src="ai.js"></script>
+<script src="data-plants.js"></script>
+<script src="data-pills.js"></script>
+<script src="data-map-dol.js"></script>
+<script src="data-price.js"></script>
+<script src="data-fire.js"></script>
+<script src="data-equip.js"></script>
+<script src="data-seed.js"></script>
+<script src="data-market.js"></script>
+<script src="data-toys.js"></script>
+<script src="data-toys-effect.js"></script>
+<script src="data-toys-ui.js"></script>
+<script src="data-dual.js"></script>
+<script src="data-dual-acts.js"></script>
+<script src="data-dual-plant.js"></script>
+<script src="data-dual-field.js"></script>
+<script src="data-dual-npc.js"></script>
+<script src="data-npc.js"></script>
+<script src="data-fluid.js"></script>
+<script src="data-combat.js"></script>
+<script src="data-quest.js"></script>
+<script src="ui-actions.js"></script>
+<script src="ui-map.js"></script>
+<script>
+/* ============================================================
+   药王谷 · 洞府 · 整合版
+   所有内联函数集中在此，外部文件只提供数据与工具函数
+   ============================================================ */
+
+const CS_KEY="ywg_char";
+const SAVE_KEY="ywg_saves";
+const SLOT_KEY="ywg_active_slot";
+
+const HAIRS={silver_long:"银白长发",ink_long:"墨黑长发",green_long:"墨绿长发",ash_short:"灰白短发",crimson_braid:"赤红长辫",moon_half:"月白半束",black_pony:"乌黑马尾",gold_curl:"浅金卷发",blue_short:"青蓝短发",white_bun:"雪白盘髻",violet_wave:"紫黑波浪",brown_tie:"栗棕束发"};
+const EYES={vermilion:"朱红",ink_black:"墨黑",jade_green:"碧绿",ice_blue:"冰蓝",amber:"琥珀",violet:"紫罗兰",silver_grey:"银灰",gold:"赤金",moon_white:"月白",deep_brown:"深棕",teal:"青碧",blood:"暗血"};
+
+const TIERS=[[100000,"仙品"],[30000,"九品"],[3000,"八品"],[1000,"七品"],[500,"六品"],[300,"五品"],[100,"四品"],[50,"三品"],[10,"二品"],[0,"一品"]];
+const REALM_NAMES=["炼气一层","炼气二层","炼气三层","炼气四层","炼气五层","炼气六层","炼气七层","炼气八层","炼气九层","筑基一层","筑基二层","筑基三层","筑基四层","筑基五层","筑基六层","筑基七层","筑基八层","筑基九层","金丹前期","金丹中期","金丹后期","金丹大圆满","元婴前期","元婴中期","元婴后期","元婴大圆满","化神前期","化神中期","化神后期","化神大圆满","渡劫前期","渡劫中期","渡劫后期","渡劫大圆满"];
+const REALM_COST=[100,200,400,800,1600,3200,6400,12800,50000,100000,150000,220000,320000,450000,650000,900000,1300000,5000000,3000000,5000000,8000000,30000000,50000000,80000000,120000000,300000000,200000000,350000000,600000000,2000000000,1500000000,3000000000,6000000000,30000000000];
+
+const SENS=[
+["hou","后穴（肛口与外括约肌）",3],
+["rectum","直肠内壁（含前列腺）",3],
+["colon","S状结肠弯",2],
+["cervix","子宫颈",2],
+["womb","子宫内壁",2],
+["nipple","乳头与乳晕",2],
+["mouth","口腔",2],
+["aux","耳后腰窝腿内侧",1]
+];
+const SENS_LV=[
+{lv:1,name:"未启",min:0,max:10,bonus:0},
+{lv:2,name:"初觉",min:11,max:20,bonus:2},
+{lv:3,name:"微知",min:21,max:30,bonus:4},
+{lv:4,name:"知形",min:31,max:40,bonus:6},
+{lv:5,name:"随动",min:41,max:50,bonus:8},
+{lv:6,name:"应合",min:51,max:60,bonus:10},
+{lv:7,name:"难持",min:61,max:70,bonus:12},
+{lv:8,name:"临界",min:71,max:80,bonus:15},
+{lv:9,name:"极处",min:81,max:90,bonus:18},
+{lv:10,name:"满盈",min:91,max:100,bonus:22}
+];
+
+const STAGES=[["fore","进入前",0],["insert","插入",25],["thrust","抽插",45],["climax","高潮",80],["after","事后",100]];
+
+const SKILL_LV=[0,100,300,700,1500,3100,6300,12700,25500];
+
+const LOCS={};
+if(typeof NODES!=="undefined"){
+  Object.keys(NODES).forEach(k=>{
+    LOCS[k]={name:NODES[k].name,sub:NODES[k].sub,desc:NODES[k].desc};
+  });
+}
+
+const GUILD_ORDERS=[
+{id:"G1",name:"筑基丹辅料一批",need:"百年整株 3 株",pay:"上品灵石 1 枚",days:7},
+{id:"G2",name:"净毒丹十枚",need:"二品净毒丹 10 枚",pay:"中品灵石 3 枚",days:5},
+{id:"G3",name:"灵露草苗二十株",need:"一品灵露草苗 20 株",pay:"下品灵石 60 枚",days:3},
+{id:"G4",name:"三百年正材两株",need:"三百年正材 2 株",pay:"中品灵石 8 枚",days:10}
+];
+
+function freshState(){
+  return {
+    year:800,month:7,day:5,hour:6,minute:0,totalMin:0,houMin:5760,weekMin:0,houIdx:25,dayInHou:5,weekIdx:1,
+    realm:0,ling:0,hp:10,mp:0,love:20,charm:5,root:5,insight:5,
+    honeyQi:0,honeyZhu:0,extractCount:0,usedToday:0,stone:0,contrib:0,
+    wen:0,stoneZhong:0,stoneShang:0,stoneJi:0,lingJing:0,
+    plants:[{id:"P1",name:"小藤",year:845,open:true,contract:true,main:true,field:"F1"},{id:"P2",name:"玄冰莲苗",year:12,open:false,contract:false,main:false,field:"F2"},{id:"P3",name:"庚金苗",year:8,open:false,contract:false,main:false,field:"F3"}],
+    fields:[{id:"F1",name:"北块",level:"中田",mod:0,days:0,target:90},{id:"F2",name:"中块",level:"中田",mod:0,days:0,target:90},{id:"F3",name:"南块",level:"中田",mod:0,days:0,target:90},{id:"F4",name:"泉眼东贴泉",level:"中田",mod:-5,days:0,target:90}],
+    sens:{hou:0,rectum:0,colon:0,cervix:0,womb:0,nipple:0,mouth:0,aux:0},
+    lastUnion:0,unionCount:0,battle:null,mood:"好奇",loc:"hall",
+    pills:[{id:"D1",name:"六片封圆丹",tierKey:"t2",exp:120,purity:72,free:30,seal:true,sealType:null,pos:"store",danling:null}],
+    fire:{stageIdx:0,marks:2,affinity:60,restUntil:0},
+    beasts:[],
+    hunger:70,
+    homes:{hall:1,spring:1,soil:1,store:1,cave:1,gate:1},
+    stall:{active:false,goods:[],sold:0,income:0},
+    guild:{orders:[],active:null,progress:0},
+    skills:{plant:{lv:1,exp:0},alchemy:{lv:1,exp:0},spirit:{lv:1,exp:0},dual:{lv:1,exp:0},trade:{lv:1,exp:0},beast:{lv:1,exp:0}},
+    hero:{name:"姜沅",sex:"male",hair:"silver_long",eye:"vermilion",body:"thin"},
+    breed:{pill:{name:"六片封圆丹",tier:"灵丹",hours:0,need:168},seed:{batch:"无",count:0,pct:0,favor:0},npc:"墨团"},
+    inventory:{},
+    equip:[],
+    brothel:{rank:0,earn:0,decline:0,miss:0,active:false,jade:false,faults:[],suspendedUntil:0},
+    blackMarket:{lastRefresh:0,stock:[]},
+    alchemy:{lastBoom:0,totalBrew:0},
+    danling:{level:0,exp:0,name:"墨团"},
+    diceLog:[],
+    fluids:(typeof freshFluids==="function"?freshFluids():{}),
+    exposure:0,
+    fameLust:0,
+    locNPCs:{},
+    combat:null,
+    toys:{favor:0,credit:0,innerRoom:false,purchases:0},
+    activeToys:[],
+    dualNpc:{dorm:{count:0,lastDay:-1,todayUsed:0},resident:{count:0,lastDay:-1,todayUsed:0}},
+    flags:{blackHint:false,blackFound:false,blackOpen:false,brothelOpen:false,mainline:1,key:false,jindiOpen:false}
+  };
+}
+
+let S=freshState();
+let pendingSys=[];
+
+function nm(t){
+  return String(t||"").replace(/\{名\}/g,(S.hero&&S.hero.name)||"姜沅");
+}
+
+/* ========== 基础工具 ========== */
+
+function pad(n){return String(n).padStart(2,"0")}
+function tierOf(y){for(let i=0;i<TIERS.length;i++){if(y>=TIERS[i][0])return TIERS[i][1]}return "一品"}
+function realmName(){return REALM_NAMES[Math.min(S.realm,REALM_NAMES.length-1)]}
+function nextNeed(){return REALM_COST[Math.min(S.realm,REALM_COST.length-1)]}
+function clockText(){return "仙历"+S.year+"年"+pad(S.month)+"月"+pad(S.day)+"日 "+pad(S.hour)+":"+pad(S.minute)}
+function seasonOf(m){return ["春","夏","秋","冬"][Math.floor((m-1)/3)]||"秋"}
+function phaseOf(h){
+  if(h>=5&&h<8)return "黎明";
+  if(h>=8&&h<12)return "上午";
+  if(h>=12&&h<17)return "午后";
+  if(h>=17&&h<20)return "黄昏";
+  return "夜间";
+}
+function clockSub(){return seasonOf(S.month)+" · 第"+S.houIdx+"候 · 第"+S.dayInHou+"日 · "+phaseOf(S.hour)}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function sensLevelOf(v){for(let i=SENS_LV.length-1;i>=0;i--){if(v>=SENS_LV[i].min&&v<=SENS_LV[i].max)return SENS_LV[i]}return SENS_LV[0]}
+function sensTotalLevel(){let sum=0;SENS.forEach(sp=>{sum+=sensLevelOf(S.sens[sp[0]]).lv});return sum}
+function sensSkillBonus(){let sum=0;SENS.forEach(sp=>{sum+=sensLevelOf(S.sens[sp[0]]).bonus});return sum}
+function skillOf(k){return S.skills[k]||{lv:1,exp:0}}
+function skillNeed(lv){return SKILL_LV[Math.min(lv,SKILL_LV.length-1)]||99999}
+function fieldSum(){let d=0,t=0;S.fields.forEach(f=>{d+=f.days;t+=f.target});return d+"/"+t}
+function rollD20(){return 1+Math.floor(Math.random()*20)}
+
+/* ========== 缺失函数补全 ========== */
+
+function isNight(){
+  return S.hour >= 20 || S.hour < 5;
+}
+
+function nightAssaultMultiplier(){
+  return isNight() ? 1.5 : 1.0;
+}
+
+function nightLabel(){
+  if(S.hour >= 20 || S.hour < 5) return "夜间";
+  if(S.hour >= 17) return "黄昏";
+  if(S.hour >= 12) return "午后";
+  if(S.hour >= 8) return "上午";
+  return "黎明";
+}
+
+/* ========== 状态兜底 ========== */
+
+function sanitizeState(){
+  const base=freshState();
+
+  if(typeof NODES!=="undefined"&&(!S.loc||!NODES[S.loc])){
+    const old=S.loc;
+    S.loc="hall";
+    if(old)console.warn('[sanitize] S.loc 失效：'+old+' → hall');
+  }
+
+  if(S.combat){
+    const ok=S.combat.active===true&&Array.isArray(S.combat.enemies)&&S.combat.enemies.length>0;
+    if(!ok){
+      console.warn('[sanitize] S.combat 结构不完整，已清理',S.combat);
+      S.combat=null;
+    }
+  }
+
+  if(S.battle){
+    const ok=S.battle.active===true&&typeof S.battle.type==="string";
+    if(!ok){
+      console.warn('[sanitize] S.battle 结构不完整，已清理',S.battle);
+      S.battle=null;
+    }
+  }
+
+  if(!S.toys||typeof S.toys!=="object"){
+    S.toys=base.toys;
+  }else{
+    ["favor","credit","innerRoom","purchases"].forEach(k=>{
+      if(typeof S.toys[k]==="undefined")S.toys[k]=base.toys[k];
+    });
+  }
+
+  if(!Array.isArray(S.activeToys))S.activeToys=[];
+
+  if(!S.dualNpc||typeof S.dualNpc!=="object"){
+    S.dualNpc=base.dualNpc;
+  }else{
+    ["dorm","resident"].forEach(k=>{
+      if(!S.dualNpc[k]||typeof S.dualNpc[k]!=="object"){
+        S.dualNpc[k]=base.dualNpc[k];
+      }else{
+        ["count","lastDay","todayUsed"].forEach(f=>{
+          if(typeof S.dualNpc[k][f]!=="number")S.dualNpc[k][f]=base.dualNpc[k][f];
+        });
+      }
+    });
+  }
+
+  if(!S.fluids||typeof S.fluids!=="object"){
+    S.fluids=(typeof freshFluids==="function"?freshFluids():{});
+  }else{
+    const parts=["hair","face","mouth","chest","belly","back","hole","legs","feet"];
+    const fluids=["semen","honey","saliva","mud","blood"];
+    parts.forEach(p=>{
+      if(!S.fluids[p])S.fluids[p]={};
+      fluids.forEach(f=>{
+        if(typeof S.fluids[p][f]!=="number")S.fluids[p][f]=0;
+      });
+    });
+  }
+
+  if(!S.flags||typeof S.flags!=="object"){
+    S.flags=base.flags;
+  }else{
+    Object.keys(base.flags).forEach(k=>{
+      if(typeof S.flags[k]==="undefined")S.flags[k]=base.flags[k];
+    });
+  }
+
+  if(!S.hero||typeof S.hero!=="object"){
+    S.hero=base.hero;
+  }else{
+    Object.keys(base.hero).forEach(k=>{
+      if(!S.hero[k])S.hero[k]=base.hero[k];
+    });
+    if(!S.hero.name)S.hero.name="姜沅";
+  }
+
+  if(!S.sens||typeof S.sens!=="object"){
+    S.sens=base.sens;
+  }else{
+    Object.keys(base.sens).forEach(k=>{
+      if(typeof S.sens[k]!=="number")S.sens[k]=0;
+    });
+  }
+
+  if(!S.skills||typeof S.skills!=="object"){
+    S.skills=base.skills;
+  }else{
+    Object.keys(base.skills).forEach(k=>{
+      if(!S.skills[k])S.skills[k]=base.skills[k];
+    });
+  }
+
+  if(!Array.isArray(S.plants)||S.plants.length===0)S.plants=base.plants;
+  if(!Array.isArray(S.fields)||S.fields.length===0)S.fields=base.fields;
+  if(!S.inventory||typeof S.inventory!=="object")S.inventory={};
+  if(!Array.isArray(S.equip))S.equip=[];
+  if(!S.locNPCs||typeof S.locNPCs!=="object")S.locNPCs={};
+  if(!Array.isArray(S.diceLog))S.diceLog=[];
+
+  ["hp","mp","hunger","love","ling","stone","contrib","unionCount","exposure","fameLust"].forEach(k=>{
+    if(typeof S[k]!=="number"||isNaN(S[k]))S[k]=base[k];
+  });
+}
+
+/* ========== 启动 ========== */
+
+window.addEventListener('DOMContentLoaded',()=>{
+  try{ lucide.createIcons(); }catch(e){ console.error('[boot] lucide', e); }
+  try{ loadGame(); }catch(e){ console.error('[boot] loadGame', e); }
+  try{ renderAll(); }catch(e){ console.error('[boot] renderAll', e); }
+  try{
+    showPage("<p>{名}是被一阵草药味弄醒的。</p><p>石壁上凝着水珠，一滴一滴往下落，落在青苔上，声音很轻。洞口那边透进一线天光，照出空气里浮着的细尘。</p><p>石缝里钻出一只黑猫，抖了抖身上的土，抬头看{名}。</p><p>「{名}醒了。」它说，声音比{名}想的要低，「睡了三天。长老来看过两次，说{名}底子薄，得慢慢来。」</p>",["仙历0800年07月05日 06:00","秋 · 第25候 · 第5日 · 黎明","洞府 · 中央大厅"]);
+  }catch(e){ console.error('[boot] showPage', e); }
+  try{ renderActions(); }catch(e){ console.error('[boot] renderActions', e); }
+  try{ renderMapCard(); }catch(e){ console.error('[boot] renderMapCard', e); }
+});
+
+function loadGame(){
+  const slot=localStorage.getItem(SLOT_KEY);
+  if(slot!==null){
+    try{
+      const arr=JSON.parse(localStorage.getItem(SAVE_KEY)||"[]");
+      const s=Array.isArray(arr)?arr[Number(slot)]:null;
+      if(s&&s.data){
+        S=freshState();
+        Object.keys(s.data).forEach(k=>{S[k]=s.data[k]});
+        sanitizeState();
+        showToast('已读取存档：'+(s.hero||'姜沅'),'success');
+        return;
+      }
+    }catch(e){
+      console.warn('[loadGame] 读档失败，回落到新局',e);
+    }
+  }
+  try{
+    const raw=localStorage.getItem(CS_KEY);
+    if(raw){
+      const d=JSON.parse(raw);
+      if(d&&d.state){
+        S.hero={name:d.state.name||"姜沅",sex:d.state.sex||"male",hair:d.state.hair||"silver_long",eye:d.state.eye||"vermilion",body:d.state.body||"thin"};
+      }
+      if(d&&d.sens){
+        Object.keys(d.sens).forEach(k=>{S.sens[k]=Number(d.sens[k])||0});
+      }
+    }
+  }catch(e){}
+  sanitizeState();
+}
+
+/* ========== 渲染 ========== */
+
+function renderAll(){
+  try{
+    document.getElementById('hdr-name').textContent=S.hero.name||"姜沅";
+    document.getElementById('hdr-realm').textContent=realmName();
+
+    const curRegionKey=(typeof regionOfNode==="function"?regionOfNode(S.loc):null)||S.loc;
+    const curRegion=(typeof REGIONS!=="undefined")?REGIONS[curRegionKey]:null;
+    const curNode=(typeof NODES!=="undefined")?NODES[S.loc]:null;
+    document.getElementById('hdr-loc').textContent=(curRegion?curRegion.name+" · ":"")+(curNode?curNode.name:"未知");
+
+    document.getElementById('clock-txt').textContent=clockText();
+    document.getElementById('clock-sub').textContent=clockSub();
+    document.getElementById('page-loc').textContent=curNode?curNode.name:"未知";
+    document.getElementById('page-time').textContent=pad(S.hour)+":"+pad(S.minute);
+
+    const mt=document.getElementById('map-loc-tag');
+    if(mt)mt.textContent=curRegion?curRegion.name:"未知";
+
+    document.getElementById('s-hp').textContent=Math.round(S.hp)+" / 100";
+    document.getElementById('s-hp-bar').style.width=clamp(S.hp,0,100)+"%";
+    document.getElementById('s-mp').textContent=Math.round(S.mp)+" / 100";
+    document.getElementById('s-mp-bar').style.width=clamp(S.mp,0,100)+"%";
+    document.getElementById('s-hunger').textContent=Math.round(S.hunger)+" / 100";
+    document.getElementById('s-hunger-bar').style.width=clamp(S.hunger,0,100)+"%";
+    document.getElementById('s-love').textContent=Math.round(S.love)+" / 100";
+    document.getElementById('s-love-bar').style.width=clamp(S.love,0,100)+"%";
+
+    document.getElementById('s-ling').textContent=S.ling;
+    document.getElementById('s-honey').textContent=S.honeyQi+" 滴";
+    document.getElementById('s-stone').textContent=walletDisplay();
+    document.getElementById('s-contrib').textContent=S.contrib;
+    document.getElementById('s-union').textContent=S.unionCount;
+
+    const e1=document.getElementById('s-expo');
+    if(e1)e1.textContent=(S.exposure||0)+" / 100";
+    const e2=document.getElementById('s-fame');
+    if(e2)e2.textContent=(S.fameLust||0)+" / 100";
+
+    const sq=document.getElementById('s-quest');
+    if(sq)sq.textContent=(typeof questProgressText==="function"?questProgressText():"—");
+    const sqn=document.getElementById('s-quest-n');
+    if(sqn)sqn.textContent=((S.flags&&S.flags.mainline)||0)+" / "+((typeof MAINLINE!=="undefined")?MAINLINE.length-1:0);
+
+    const safeEl=document.getElementById('page-safe');
+    if(safeEl){
+      const safe=(typeof isSafeZone==="function")?isSafeZone(S.loc):true;
+      if(safe){
+        safeEl.textContent="安全区";
+        safeEl.className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+      }else{
+        safeEl.textContent=isNight()?"夜间 · 危险":"山门外";
+        safeEl.className="text-[9px] font-mono px-1.5 py-0.5 rounded "+(isNight()?"bg-rose-500/15 text-rose-300 border border-rose-500/30":"bg-amber-500/15 text-amber-300 border border-amber-500/30");
+      }
+    }
+
+    const fp=document.getElementById('fluid-panel');
+    if(fp)fp.innerHTML=(typeof renderFluidPanel==="function"?renderFluidPanel():"");
+
+    const ft=document.getElementById('s-fluid-tier');
+    if(ft)ft.textContent=(typeof LEVEL_NAMES!=="undefined"&&typeof fluidTier==="function")?LEVEL_NAMES[fluidTier()]:"干净";
+
+    const sa=document.getElementById('s-assault');
+    if(sa){
+      const c=(typeof assaultChance==="function")?assaultChance():0;
+      sa.textContent=c+"%";
+      sa.className="font-mono "+(c>=50?"text-rose-300":c>=25?"text-amber-300":"text-zinc-200");
+    }
+
+    const sm=document.getElementById('s-mood');
+    if(sm)sm.textContent=S.mood||"平静";
+
+    const ah=document.getElementById('act-hint');
+    if(ah){
+      const safe=(typeof isSafeZone==="function")?isSafeZone(S.loc):true;
+      ah.textContent=safe?"宗门内 · 不会被袭击":(isNight()?"夜间 · ×"+nightAssaultMultiplier():"白昼");
+    }
+
+    const p0=(S.plants&&S.plants[0])?S.plants[0]:{name:"—",year:0};
+    document.getElementById('s-plant').textContent=p0.name;
+    document.getElementById('s-tier').textContent=tierOf(p0.year);
+    document.getElementById('s-year').textContent=p0.year+" 年";
+  }catch(e){
+    console.error('[renderAll] 抛错', e);
+  }
+
+  try{
+    if(typeof renderMapCard==="function")renderMapCard();
+  }catch(e){ console.error('[renderAll] renderMapCard 抛错',e); }
+
+  try{
+    if(typeof renderLocBar==="function")renderLocBar();
+  }catch(e){ console.error('[renderAll] renderLocBar 抛错',e); }
+}
+
+function showPage(html,sysLines){
+  const name=S.hero.name||"姜沅";
+  const body=String(html||"").replace(/\{名\}/g,name);
+  document.getElementById('page-body').innerHTML=body;
+  const sys=document.getElementById('page-sys');
+  sys.innerHTML="";
+  (sysLines||[]).forEach(l=>{
+    const d=document.createElement('div');
+    d.textContent=String(l).replace(/\{名\}/g,name);
+    sys.appendChild(d);
+  });
+  pendingSys.forEach(l=>{
+    const d=document.createElement('div');
+    d.style.color="#c8c45a";
+    d.textContent=String(l).replace(/\{名\}/g,name);
+    sys.appendChild(d);
+  });
+  pendingSys=[];
+}
+
+window.addEventListener('DOMContentLoaded',()=>{
+  const zi=document.getElementById('mapZoomIn');
+  const zo=document.getElementById('mapZoomOut');
+  const rs=document.getElementById('mapReset');
+  if(zi)zi.onclick=mapZoomIn;
+  if(zo)zo.onclick=mapZoomOut;
+  if(rs)rs.onclick=mapReset;
+});
+
+/* ========== 时间推进（28日月制） ========== */
+
+function advance(hours){
+  let remain=Math.round(hours*60);
+  if(remain<=0){ renderAll(); return; }
+
+  const houMs=5*1440;
+  const weekMs=7*1440;
+  const monthDays=28;
+  const monthMs=monthDays*1440;
+
+  let lastHou=-1,lastWeek=-1;
+
+  while(remain>0){
+    const mod=S.hour*60+S.minute;
+    const step=Math.min(
+      remain,
+      1440-mod,
+      houMs-S.houMin,
+      weekMs-S.weekMin,
+      monthMs-(S.day-1)*1440-mod
+    );
+    const realStep=step>0?step:Math.min(remain,1);
+    const nm2=mod+realStep;
+
+    S.totalMin+=realStep;
+    S.houMin+=realStep;
+    S.weekMin+=realStep;
+    remain-=realStep;
+
+    if(nm2>=1440){
+      S.hour=0;S.minute=0;S.day++;S.usedToday=0;S.extractCount=0;
+      if(S.day>monthDays){
+        S.day=1;S.month++;
+        if(S.month>12){S.month=1;S.year++;}
+      }
+    }else{
+      S.hour=Math.floor(nm2/60);
+      S.minute=nm2%60;
+    }
+
+    if(S.houMin>=houMs){
+      S.houMin-=houMs;S.houIdx++;
+      if(lastHou!==S.houIdx-1){
+        lastHou=S.houIdx-1;
+        pendingSys.push("【第"+lastHou+"候结算】5日｜"+realmName()+"｜灵点 "+S.ling+"｜交合 "+S.unionCount+"｜灵田 "+fieldSum());
+      }
+    }
+
+    S.dayInHou=Math.min(5,Math.floor(S.houMin/1440)+1);
+
+    if(S.weekMin>=weekMs){
+      S.weekMin-=weekMs;S.weekIdx++;
+      if(lastWeek!==S.weekIdx-1){
+        lastWeek=S.weekIdx-1;
+        const p0=(S.plants&&S.plants[0])?S.plants[0]:{name:"—",year:0};
+        pendingSys.push("【第"+lastWeek+"周简报】7日｜"+realmName()+"｜灵点 "+S.ling+"｜"+p0.name+" "+p0.year+"年 "+tierOf(p0.year));
+      }
+    }
+  }
+
+  S.hunger=clamp(S.hunger-hours*2.5,0,100);
+  if(S.hunger<=0)S.hp=clamp(S.hp-5,0,100);
+  if(typeof fluidDecay==="function")fluidDecay(hours);
+  renderAll();
+
+  if(pendingSys.length>0){
+    const sysBox=document.getElementById('page-sys');
+    if(sysBox){
+      const lines=pendingSys.slice();
+      pendingSys=[];
+      lines.forEach(l=>{
+        const d=document.createElement('div');
+        d.style.color="#c8c45a";
+        d.textContent=String(l).replace(/\{名\}/g,(S.hero&&S.hero.name)||"姜沅");
+        sysBox.appendChild(d);
+      });
+    }
+  }
+}
+
+function skillGain(k,amount){
+  const s=S.skills[k];
+  if(!s)return null;
+  const before=s.lv;
+  const bonus=sensSkillBonus();
+  const real=Math.round(amount*(1+bonus/100));
+  s.exp+=real;
+  let need=skillNeed(s.lv);
+  while(s.exp>=need&&s.lv<9){s.exp-=need;s.lv++;need=skillNeed(s.lv)}
+  return{before:before,after:s.lv,up:s.lv>before,gain:real};
+}
+
+/* ========== 洞府行动 ========== */
+
+function doTrain(){
+  const g=8+Math.floor(Math.random()*8);
+  S.mp=clamp(S.mp+g,0,100);
+  S.hp=clamp(S.hp-3,0,100);
+  S.ling+=g*10;
+  S.love=clamp(S.love+2,0,100);
+  const sk=skillGain("dual",12);
+  const sys=["灵力 +"+g,"灵点 +"+(g*10),"当前灵点 "+S.ling];
+  if(sk&&sk.up)sys.push("★ 双修 升至 Lv."+sk.after);
+  advance(2);
+  showPage("<p>墨团在{名}对面盘成一团，灵力顺着脊背浮起一层淡光。</p><p>{名}跟着它的呼吸走，一吸一吐，灵气在经脉里转了一圈，又落回丹田。</p>",sys);
+  showToast('打坐完成，灵点 +'+(g*10),'success');
+}
+
+function doHoney(){
+  const limit=20+5*S.extractCount;
+  if(S.usedToday>=limit){
+    showPage("<p>{名}伸手过去，墨团把身子一扭，躲开了。</p>",["今日正常额度已用尽："+limit+" 滴"]);
+    showToast('今日采蜜额度已用尽','warning');
+    return;
+  }
+  const gain=Math.min(20,limit-S.usedToday);
+  S.honeyQi+=gain;
+  S.usedToday+=gain;
+  S.extractCount++;
+  S.hp=clamp(S.hp+2,0,100);
+  S.love=clamp(S.love+3,0,100);
+  skillGain("spirit",6);
+  advance(0.5);
+  showPage("<p>瓷盏放在膝上，蜜一滴一滴落进去，声音很轻。</p>",["采得 "+gain+" 滴炼气蜜","今日已用 "+S.usedToday+" / "+limit,"累计提取 "+S.extractCount+" 次"]);
+  showToast('采得 '+gain+' 滴炼气蜜','success');
+}
+
+function doRest(){
+  S.hp=clamp(S.hp+12,0,100);
+  S.mp=clamp(S.mp+6,0,100);
+  advance(4);
+  showPage("<p>墨团蜷在{名}腿边，尾巴盖住鼻子。</p>",["体魄 +12","灵力 +6"]);
+  showToast('休息完毕，体魄 +12','success');
+}
+
+function doTouch(){
+  S.love=clamp(S.love+6,0,100);
+  S.hp=clamp(S.hp+2,0,100);
+  advance(0.5);
+  showPage("<p>墨团的耳朵往后压了一下，又慢慢立回来。</p>",["亲密 +6"]);
+  showToast('亲密 +6','success');
+}
+
+function doEat(){
+  if(S.hunger>=95){
+    showToast('已经很饱了','warning');
+    return;
+  }
+  S.hunger=clamp(S.hunger+30,0,100);
+  S.hp=clamp(S.hp+4,0,100);
+  advance(0.5);
+  showPage("<p>{名}把碗端起来，热气扑在脸上。</p>",["饥饿 +30","体魄 +4","当前 "+Math.round(S.hunger)+" / 100"]);
+  showToast('进食完毕','success');
+}
+
+function doWash(){
+  if(typeof washBody==="function")washBody();
+  advance(1);
+  showPage("<p>水从肩上浇下去，把身上那层黏的东西冲掉了。</p>",["体液已清","耗时 1 小时"]);
+  showToast('身上洗干净了','success');
+}
+
+function doSpring(){
+  S.mp=clamp(S.mp+10,0,100);
+  advance(0.5);
+  showPage("<p>泉眼里的水翻了一下，雾气散开又合上。</p>",["灵力 +10"]);
+  showToast('灵力 +10','success');
+}
+
+/* ========== 问话 ========== */
+
+function doAskHere(){
+  const loc=S.loc;
+  if(typeof getFixedNPCs!=="function"||typeof getLocNPCs!=="function"){
+    showPage("<p>这里没有人可问。</p>",["NPC 系统未加载"]);
+    return;
+  }
+  const fixed=getFixedNPCs(loc);
+  const loose=getLocNPCs(loc);
+  const all=[...fixed,...loose];
+  if(all.length===0){
+    showPage("<p>这里没有人可问。</p>",["当前地点无 NPC"]);
+    return;
+  }
+  let html=`<div class="space-y-2">`;
+  all.forEach(n=>{
+    html+=`<button onclick="openAskNPC('${n.id}')" class="w-full text-left p-3 rounded-xl bg-zinc-950/70 border border-zinc-800/70 hover:border-violet-500/40 transition">
+      <div class="text-zinc-200 text-[12px]">${n.name}</div>
+      <div class="text-[10px] text-zinc-500 mt-0.5">${n.role||'路人'}　${n.mood||''}　${(n.traits||[]).join("、")}</div>
+    </button>`;
+  });
+  html+=`</div>`;
+  openModal("问话 · "+(LOCS[loc]?LOCS[loc].name:loc),html);
+}
+
+function openAskNPC(npcId){
+  const loc=S.loc;
+  const all=[...getFixedNPCs(loc),...getLocNPCs(loc)];
+  const npc=all.find(n=>n.id===npcId)||all[0];
+  if(!npc){showToast('这里没有人可问','warning');return;}
+  let html=`<div class="space-y-2">`;
+  html+=`<div class="p-3 rounded-xl bg-zinc-950/70 border border-zinc-800/70 text-[11px] text-zinc-400">${npc.name}　${npc.mood||''}　${(npc.traits||[]).join("、")}</div>`;
+  (npc.ask||[]).forEach((t,idx)=>{
+    html+=`<button onclick="askTopicByIndex('${npcId}',${idx})" class="w-full text-left p-2.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[11px] text-zinc-300 transition">${t}</button>`;
+  });
+  html+=`</div>`;
+  openModal("问话 · "+npc.name,html);
+}
+
+function askTopicByIndex(npcId,idx){
+  const loc=S.loc;
+  const all=[...getFixedNPCs(loc),...getLocNPCs(loc)];
+  const npc=all.find(n=>n.id===npcId)||all[0];
+  if(!npc)return;
+  const topic=(npc.ask||[])[idx];
+  if(!topic)return;
+  askTopic(npcId,topic);
+}
+
+function askTopic(npcId,topic){
+  const a=(typeof answerOf==="function")?answerOf(topic):{text:"他没答。",hook:"none"};
+  advance(0.25);
+  const sys=["问　"+topic,"答　"+a.text];
+  if(a.hook==="black_hint"){
+    S.flags.blackHint=true;
+    sys.push("★ 得线索：巷子尽头，没挂招牌");
+  }
+  if(a.hook==="assault_warn"){
+    sys.push("他往{名}身上看了一眼，没再说话。");
+  }
+  showPage("<p>"+a.text+"</p>",sys);
+  closeModal();
+}
+
+/* ========== 主线 ========== */
+
+function openQuestPage(){
+  if(typeof MAINLINE==="undefined"){
+    openModal("主线","<div class='text-center py-8 text-zinc-500 text-xs'>主线数据未加载</div>");
+    return;
+  }
+  let html=`<div class="space-y-2">`;
+  const cur=S.flags.mainline||0;
+  MAINLINE.forEach((q,i)=>{
+    const done=i<cur;
+    const now=i===cur;
+    html+=`<div class="p-3 rounded-xl border ${now?'border-violet-500/50 bg-violet-500/10':done?'border-emerald-500/30 bg-emerald-500/5':'border-zinc-800 bg-zinc-950/60'}">
+      <div class="flex items-center justify-between">
+        <span class="text-[12px] ${now?'text-violet-200':done?'text-emerald-300':'text-zinc-400'}">${q.id} · ${q.name}</span>
+        <span class="text-[10px] font-mono ${now?'text-violet-300':done?'text-emerald-400':'text-zinc-600'}">${done?'已完成':now?'进行中':'未解锁'}</span>
+      </div>
+      <div class="text-[10px] text-zinc-500 mt-1 leading-relaxed">${q.desc}</div>
+      ${now?`<div class="text-[10px] text-amber-300 mt-1">条件：${q.need}</div>`:''}
+    </div>`;
+  });
+  html+=`</div>`;
+  openModal("主线 · 禁地之钥",html);
+}
+
+function doPlaza(){
+  advance(0.25);
+  const sys=["宗门广场","十七堂口环绕","山门在南"];
+  if(typeof advanceMainline==="function"&&advanceMainline("M2")) sys.push("★ 主线推进：M1 完成，得线索「长老院在广场东北」");
+  showPage("<p>碑是青石的，字刻得很深。药有本性，丹有灵性，人有品性，谷有规矩。</p><p>碑脚下堆着几束干枯的艾草，是有人来上过香。</p>",sys);
+}
+
+function doZhanglaoKnock(){
+  const roll=rollD20();
+  advance(1);
+  if(roll>=16){
+    const sys=["掷得 "+roll+"，≥16 有人应","长老在院中"];
+    if(typeof advanceMainline==="function"&&advanceMainline("M3")) sys.push("★ 主线推进：M2 完成，得线索「禁地里有东西，谷主知道」");
+    showPage("<p>{名}叩了三下铜环。过了很久，门开了一条缝，里面的人看了一眼。</p><p>「禁地？」他停了停，「阵纹是开谷那位画的。钥匙在谷主殿。」门又合上了。</p>",sys);
+  }else{
+    showPage("<p>{名}叩了三下铜环。院里没有声音。</p><p>又叩了三下，还是没有。</p>",["掷得 "+roll+"，<16 无人应","耗时 1 小时"]);
+  }
+}
+
+function doJindiStele(){
+  advance(0.5);
+  const sys=["禁地","阵纹未启","擅入者按门规处置"];
+  if(typeof advanceMainline==="function"&&advanceMainline("M4")) sys.push("★ 主线推进：M3 完成，得线索「阵纹与藏丹洞的锁同源」");
+  showPage("<p>碑是青石的，字刻得很深：禁入。</p><p>墙上的阵纹是暗的，但凑近了能看见纹路里有极细的光在走。</p>",sys);
+}
+
+function doCangdanLock(){
+  advance(0.5);
+  const sys=["藏丹洞","铜锁未开","需执事批"];
+  if(typeof advanceMainline==="function"&&advanceMainline("M5")) sys.push("★ 主线推进：M4 完成，得线索「钥匙在谷主殿」");
+  showPage("<p>铜锁很小，锁孔只有针眼那么大。锁面上刻着一个字：丹。</p><p>{名}伸手碰了一下，锁是凉的。</p>",sys);
+}
+
+function doCangdanOpen(){
+  if(!S.flags.key){
+    showToast('没有钥符，打不开','warning');
+    return;
+  }
+  advance(1);
+  showPage("<p>钥符贴上锁面，铜锁「咔」地响了一声，开了。</p><p>门后是一排排的架子，架子上摆着玉匣。</p>",["藏丹洞已开","架上有玉匣若干"]);
+  showToast('藏丹洞已开','success');
+}
+
+function doGuzhuEnter(){
+  advance(1);
+  showPage("<p>殿里很暗，只有几盏灯。灯是长明灯，火苗一寸高，不晃。</p><p>殿上没有人。案上摊着一卷册子，册子是翻开的。</p>",["谷主殿","殿上无人","案上有册"]);
+}
+
+function doGuzhuDesk(){
+  advance(0.5);
+  const sys=["案上册子","册中夹着一枚钥符"];
+  if(!S.flags.key){
+    S.flags.key=true;
+    sys.push("★ 得「禁地钥符」一枚");
+    if(typeof advanceMainline==="function"&&advanceMainline("M6")) sys.push("★ 主线推进：M5 完成");
+  }
+  showPage("<p>册子上写着禁地的阵纹图。图下面压着一枚铜符，符上刻着与阵纹一样的纹路。</p><p>{名}把符拿起来，符是凉的。</p>",sys);
+  showToast('得禁地钥符','success');
+}
+
+function doJindiEnter(){
+  if(!S.flags.key){
+    showToast('阵纹未启，进不去','warning');
+    return;
+  }
+  advance(2);
+  if(typeof advanceMainline==="function"&&advanceMainline("M7")){
+    showPage("<p>钥符贴上阵纹，纹路从脚下亮起来，一直亮到墙那头。墙中间裂开一道缝。</p><p>缝后是一条向下的石阶，阶上有水。</p>",["禁地已开","石阶向下","阶上有水"]);
+    showToast('禁地已开','success');
+  }else{
+    showPage("<p>石阶向下，走了十几级，前面是黑的。</p>",["禁地","石阶向下"]);
+  }
+}
+
+/* ========== 黑市 / 青楼 ========== */
+
+function tryFindBlackMarket(){
+  if(S.flags.blackFound){showToast('门已经找到了','info');return;}
+  if(!S.flags.blackHint){showToast('还不知道有这么个地方','warning');return;}
+  const roll=rollD20();
+  advance(1);
+  if(roll>=12){
+    S.flags.blackFound=true;
+    showPage("<p>巷子尽头没有招牌。墙根有一道缝，缝里透出一点光。</p>",
+      ["掷得 "+roll+"，≥12 成功","黑市入口已找到","需递信物方可入内"]);
+  }else{
+    showPage("<p>{名}来回走了两趟，巷子尽头只有一堵墙。</p>",
+      ["掷得 "+roll+"，<12 失败","耗时 1 小时"]);
+  }
+}
+
+function tryEnterBlackMarket(){
+  if(!S.flags.blackFound){showToast('还没找到门','warning');return;}
+  if(S.flags.blackOpen){moveToRegion("black");return;}
+  if(walletTotalWen()<toWen(3,"xia")){
+    showToast('需下品灵石 3 枚作信物','warning');
+    return;
+  }
+  payWen(toWen(3,"xia"));
+  S.flags.blackOpen=true;
+  advance(0.5);
+  showPage("<p>门开了一条缝，一只手伸出来，把木牌塞进{名}手里。</p>",
+    ["信物已递","下品灵石 −3","黑市已解锁"]);
+}
+
+function tryRegisterBrothel(){
+  if(S.brothel.jade){showToast('已经有玉牌了','warning');return;}
+  if((S.hp||0)<10){showToast('体魄不足，掌事看了一眼就摇头','warning');return;}
+  if(walletTotalWen()<toWen(200,"xia")){showToast('刻牌费 200 下品，钱不够','warning');return;}
+  payWen(toWen(200,"xia"));
+  S.brothel.jade=true;
+  S.flags.brothelOpen=true;
+  advance(1);
+  showPage("<p>掌事取出一枚青玉，刻上{名}的名字与今日日期，背面留了一处空白。</p>",
+    ["临时登记完成","初始品阶　末等","刻牌费 200 下品","玉牌已发"]);
+}
+
+/* ========== 庶务堂 ========== */
+
+function doShuzhengPay(){
+  const last=S.lastPay||0;
+  if(S.totalMin-last<30*1440){
+    const remain=Math.ceil((30*1440-(S.totalMin-last))/1440);
+    showToast('月俸已领，还需 '+remain+' 日','warning');
+    return;
+  }
+  S.lastPay=S.totalMin;
+  S.stone+=5;
+  advance(0.5);
+  showPage("<p>月俸房的窗口推开一条缝，一只手把五块下品灵石推出来。</p>",["月俸　下品灵石 +5","当前 "+walletDisplay()]);
+  showToast('月俸已领，下品灵石 +5','success');
+}
+
+function doShuzhengStore(){
+  const rows=[["粗麻袋","8–12 文"],["藤筐","18–30 文"],["封口陶瓮","35–60 文"],["储蜜瓷盏","15–25 文"],["玉匣","1–3 下品"]];
+  openModal("库房",rows.map(r=>`<div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70"><span class="text-zinc-500">${r[0]}</span><span class="text-amber-300">${r[1]}</span></div>`).join(''));
+}
+
+function doShuzhengCanteen(){
+  const rows=[["素面","3 文"],["杂粮饼","2 文"],["热饭配素菜","8–12 文"],["干粮包（一人日）","12–18 文"]];
+  openModal("膳堂",rows.map(r=>`<div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70"><span class="text-zinc-500">${r[0]}</span><span class="text-amber-300">${r[1]}</span></div>`).join('')+`<div class="p-2.5 text-[10px] text-zinc-600">当前饥饿 ${Math.round(S.hunger)} / 100</div>`);
+}
+
+function doShuzhengWork(){
+  const pay=30+Math.floor(Math.random()*30);
+  S.wen=(S.wen||0)+pay;
+  S.hp=clamp(S.hp-4,0,100);
+  advance(3);
+  showPage("<p>杂役司的人把{名}指到后院，搬了一下午的药瓮。</p>",["杂役一日","文 +"+pay,"体魄 −4"]);
+  showToast('杂役完成，文 +'+pay,'success');
+}
+
+/* ========== 功勋堂 ========== */
+
+function doGongxunTask(){
+  const lines=["当前委托　"+(S.guild.active?S.guild.active.name:"无"),"进度　"+(S.guild.active?S.guild.progress+"/"+S.guild.active.days+" 日":"—")];
+  GUILD_ORDERS.forEach(o=>{
+    lines.push("────────");
+    lines.push(o.name+"　"+o.days+" 日");
+    lines.push("需求　"+o.need);
+    lines.push("报酬　"+o.pay);
+  });
+  openModal("任务司",lines.map(l=>`<div class="font-mono text-[11px] ${l==="────────"?'text-zinc-700':'text-zinc-400'}">${l}</div>`).join('')+`
+    <div class="flex gap-2 pt-2">
+      <button onclick="doGuildTake()" class="flex-1 py-2 rounded-lg bg-violet-600/20 border border-violet-500/40 text-violet-200 text-[11px]">接委托</button>
+      <button onclick="doGuildWork()" class="flex-1 py-2 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 text-[11px]">做委托</button>
+    </div>`);
+}
+
+function doGongxunRecord(){
+  const rows=[["交任务","+10 贡献"],["接委托完成","+30 贡献"],["月课通过","+30 贡献"],["拓印","−20 贡献"],["丹药兑换","−30 至 −800 贡献"]];
+  openModal("贡献殿",rows.map(r=>`<div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70"><span class="text-zinc-500">${r[0]}</span><span class="text-amber-300">${r[1]}</span></div>`).join('')+`<div class="p-2.5 text-[10px] text-zinc-600">当前贡献点 ${S.contrib}</div>`);
+}
+
+function doGongxunExchange(){
+  const rows=[["一品灵露草苗 ×1","贡献 20"],["二品净毒丹 ×1","贡献 60"],["下品灵石 ×1","贡献 100"],["中品聚灵阵 ×1","贡献 800"],["《灵材辨名》抄本","贡献 30"]];
+  openModal("兑换处",rows.map(r=>`<div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70"><span class="text-zinc-500">${r[0]}</span><span class="text-amber-300">${r[1]}</span></div>`).join('')+`<div class="p-2.5 text-[10px] text-zinc-600">当前贡献点 ${S.contrib}</div>`);
+}
+
+function doChuanggongListen(){
+  const g=6+Math.floor(Math.random()*6);
+  S.insight+=1;
+  S.mp=clamp(S.mp+g,0,100);
+  advance(2);
+  showPage("<p>讲经阁里坐满了人。讲的人声音不高，一句一句往下说。</p>",["悟性 +1","灵力 +"+g]);
+  showToast('听讲完毕，悟性 +1','success');
+}
+
+function doChuanggongTopics(){
+  const rows=[["初一·经脉走向","灵气怎么走，走到哪里停"],["初八·火候","赤而不焦，看炉壁颜色"],["十五·辨材","叶面有露孔，是灵露草"],["廿二·丹纹","纹断一道，威力减半"]];
+  openModal("月课出题司",rows.map(r=>`<div class="p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70"><div class="text-zinc-300">${r[0]}</div><div class="text-[10px] text-zinc-500 mt-0.5">${r[1]}</div></div>`).join(''));
+}
+
+function doKaokeSubmit(){
+  if(S.contrib<10){showToast('月课须先交贡献点 10','warning');return;}
+  S.contrib-=10;
+  const roll=rollD20();
+  const pass=roll>=10;
+  advance(2);
+  if(pass){
+    S.contrib+=30;
+    showPage("<p>月课司的人翻了两页，在册子上画了个圈。</p>",["掷得 "+roll+"，≥10 通过","贡献点 −10 +30"]);
+    showToast('月课通过','success');
+  }else{
+    showPage("<p>月课司的人把纸推回来，指了指下面一行小字。</p>",["掷得 "+roll+"，<10 未过","贡献点 −10"]);
+    showToast('月课未过','warning');
+  }
+}
+
+function doKaokeExam(){
+  const need=nextNeed();
+  if(S.ling<need){showToast('灵点不足：需 '+need+'，现有 '+S.ling,'warning');return;}
+  const roll=rollD20();
+  const pass=roll>=8;
+  advance(4);
+  if(pass){
+    S.realm++;
+    showPage("<p>考核司的人把手按在{名}背上，灵力顺着经脉走了一圈。</p>",["掷得 "+roll+"，≥8 通过","境界提升至 "+realmName()]);
+    showToast('晋升成功：'+realmName(),'success');
+  }else{
+    showPage("<p>考核司的人收回手，摇了摇头。</p>",["掷得 "+roll+"，<8 未过","灵点未扣"]);
+    showToast('晋升未过','warning');
+  }
+}
+
+function doKaokeRetake(){
+  if(S.contrib<20){showToast('补考须贡献点 20','warning');return;}
+  S.contrib-=20;
+  const roll=rollD20();
+  const pass=roll>=12;
+  advance(2);
+  if(pass){
+    showPage("<p>补考的题目比正考难。{名}写完了，交上去。</p>",["掷得 "+roll+"，≥12 通过","贡献点 −20"]);
+    showToast('补考通过','success');
+  }else{
+    showPage("<p>补考的题目比正考难。{名}写到一半，笔停了。</p>",["掷得 "+roll+"，<12 未过","贡献点 −20"]);
+    showToast('补考未过','warning');
+  }
+}
+
+function doJielvRules(){
+  const rows=[["一","未登记不得入地火室"],["二","护鼎令不得转借、代持、抵押"],["三","夜禁后不得在山门内走动"],["四","私斗者，罚贡献点 100"],["五","盗采灵田者，逐出宗门"]];
+  openModal("刑堂 · 门规",rows.map(r=>`<div class="flex gap-2 p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70"><span class="text-zinc-600 shrink-0">${r[0]}</span><span class="text-zinc-300">${r[1]}</span></div>`).join(''));
+}
+
+function doJielvPatrol(){
+  advance(1);
+  showPage("<p>巡查司的人从{名}身边走过去，脚步很匀。</p><p>「戌时之后别在外面走。」其中一个说，没回头。</p>",["巡查司","夜禁：戌时之后","两个时辰一趟"]);
+}
+
+function doCangjingBorrow(){
+  const rows=[["《灵材辨名》","续借 20–30 文"],["《丹纹谱》抄本","贡献 20"],["《灵植栽培录》","贡献 50"],["《火候要诀》","贡献 80"]];
+  openModal("借阅处",rows.map(r=>`<div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70"><span class="text-zinc-500">${r[0]}</span><span class="text-amber-300">${r[1]}</span></div>`).join(''));
+}
+
+function doCangjingCopy(){
+  if(S.contrib<20){showToast('拓印须贡献点 20','warning');return;}
+  S.contrib-=20;
+  S.insight+=1;
+  advance(2);
+  showPage("<p>拓印室里有机括声，一张纸从滚轴下面出来，墨还没干。</p>",["贡献点 −20","悟性 +1"]);
+  showToast('拓印完成','success');
+}
+
+function doCangjingLevels(){
+  const rows=[["一等","低阶，随便看"],["二等","中阶，要执事批"],["三等","高阶，要长老批"],["四等","禁书，不借"]];
+  openModal("保密等级",rows.map(r=>`<div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70"><span class="text-zinc-500">${r[0]}</span><span class="text-zinc-300">${r[1]}</span></div>`).join(''));
+}
+
+/* ========== 丹堂 ========== */
+
+function doDanAppraise(){
+  const cost=150;
+  if((S.wen||0)<cost){showToast('鉴丹 150 文，钱不够','warning');return;}
+  S.wen-=cost;
+  advance(0.5);
+  const p=S.pills[0];
+  if(!p){
+    showPage("<p>鉴丹室的老者看了看{名}的手，摇了摇头。</p>",["鉴丹 −150 文","没有丹药可鉴"]);
+    return;
+  }
+  showPage("<p>老者把丹放在指间转了转，又凑近看了看。</p>",["鉴丹 −150 文",p.name+"　纯度 "+p.purity+"%","丹纹 "+(p.seal?"封圆":"未成")]);
+  showToast('鉴丹完毕','success');
+}
+
+function doDanRecipes(){
+  if(typeof PILLS==="undefined"){openModal("丹方阁","<div class='text-center py-8 text-zinc-500 text-xs'>丹方数据未加载</div>");return;}
+  const rows=PILLS.slice(0,12).map(p=>[p.name,p.main]);
+  openModal("丹方阁",rows.map(r=>`<div class="p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70"><div class="text-zinc-300">${r[0]}</div><div class="text-[10px] text-zinc-500 mt-0.5">${r[1]}</div></div>`).join(''));
+}
+
+function doDanExchange(){
+  const rows=[["一品止血丹 ×1","贡献 30"],["一品固元丹 ×1","贡献 80"],["二品净毒丹 ×1","贡献 200"],["三品凝神丹 ×1","贡献 800"]];
+  openModal("丹药兑换",rows.map(r=>`<div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70"><span class="text-zinc-500">${r[0]}</span><span class="text-amber-300">${r[1]}</span></div>`).join('')+`<div class="p-2.5 text-[10px] text-zinc-600">当前贡献点 ${S.contrib}</div>`);
+}
+
+function doQiForge(){
+  const cost=50;
+  if((S.wen||0)<cost){showToast('工钱 50 文，钱不够','warning');return;}
+  S.wen-=cost;
+  advance(3);
+  showPage("<p>匠人把剑坯放进炉里，火烧得很旺，剑坯很快变成橙色。</p><p>「灵砂带了没有？」他问。</p>",["工钱 −50 文","需自备灵砂","耗时 3 小时"]);
+  showToast('炼器房已下单','success');
+}
+
+function doQiRepair(){
+  const cost=80;
+  if((S.wen||0)<cost){showToast('修费 80 文，钱不够','warning');return;}
+  S.wen-=cost;
+  advance(2);
+  showPage("<p>修坊里的人把断剑接过来，看了看断口。</p><p>「断在刃口，好修。断在灵纹上，就废了。」</p>",["修费 −80 文","耗时 2 小时"]);
+  showToast('修坊已接单','success');
+}
+
+function doQiAppraise(){
+  const cost=100;
+  if((S.wen||0)<cost){showToast('鉴定 100 文，钱不够','warning');return;}
+  S.wen-=cost;
+  advance(0.5);
+  showPage("<p>匠人把剑翻过来，用指甲在灵纹上刮了一下。</p><p>「三道纹，没断。能用。」</p>",["鉴定 −100 文","灵纹三道，未断"]);
+  showToast('鉴定完毕','success');
+}
+
+function doFuDraw(){
+  const cost=20;
+  if((S.wen||0)<cost){showToast('符纸 20 文，钱不够','warning');return;}
+  S.wen-=cost;
+  const roll=rollD20();
+  advance(2);
+  if(roll>=12){
+    S.inventory["护火符（一张）"]=(S.inventory["护火符（一张）"]||0)+1;
+    showPage("<p>画符的人把笔搁下，吹了吹纸上的墨。</p><p>「成了。」她把符推过来。</p>",["掷得 "+roll+"，≥12 成符","护火符 +1","符纸 −20 文"]);
+    showToast('画符成功','success');
+  }else{
+    showPage("<p>画符的人把笔搁下，看了看纸，摇了摇头。</p><p>「墨断了。」她把纸揉成一团。</p>",["掷得 "+roll+"，<12 失败","符纸 −20 文"]);
+    showToast('画符失败','warning');
+  }
+}
+
+function doFuSell(){
+  const rows=[["聚温符","160–260 文"],["聚灵符","2–5 下品"],["护火符","3–8 下品"],["空白符纸（10张）","2–4 贡献"]];
+  openModal("符箓窗口",rows.map(r=>`<div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70"><span class="text-zinc-500">${r[0]}</span><span class="text-amber-300">${r[1]}</span></div>`).join(''));
+}
+
+function doFuAppraise(){
+  const cost=60;
+  if((S.wen||0)<cost){showToast('鉴定 60 文，钱不够','warning');return;}
+  S.wen-=cost;
+  advance(0.5);
+  showPage("<p>画符的人把符举起来，对着光看。</p><p>「纹没断。能用三次。」</p>",["鉴定 −60 文","可用三次"]);
+  showToast('鉴定完毕','success');
+}
+
+function doZhenView(){
+  advance(0.5);
+  showPage("<p>阵枢司里摆着一座小型的护山阵模型，铜针在盘上慢慢转。</p><p>「阵眼在广场底下。」看阵的人说，「动不得。」</p>",["护山大阵","阵眼：宗门广场","状态：正常"]);
+}
+
+function doZhenMaterial(){
+  const rows=[["基础阵材（一套）","贡献 40"],["中品聚灵阵（一套）","45–80 下品"],["上品聚灵阵（一套）","1–3 上品"],["灵气回流阵（一套）","20–45 下品"]];
+  openModal("阵材库",rows.map(r=>`<div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70"><span class="text-zinc-500">${r[0]}</span><span class="text-amber-300">${r[1]}</span></div>`).join('')+`<div class="p-2.5 text-[10px] text-zinc-600">当前贡献点 ${S.contrib}</div>`);
+}
+
+function doZhenSet(){
+  const cost=30;
+  if(S.contrib<cost){showToast('布阵须贡献点 30','warning');return;}
+  S.contrib-=cost;
+  advance(3);
+  showPage("<p>{名}把阵材按图摆开，铜针一根一根插进土里。</p><p>最后一根插下去，盘上的针动了一下。</p>",["布阵 −30 贡献","耗时 3 小时","阵已成形"]);
+  showToast('布阵完成','success');
+}
+
+/* ========== 灵植堂 ========== */
+
+function doLingzhiOffice(){
+  const lines=["灵田司　册子摊在桌上","灵田租　一亩一月十块下品","灵草交　按品阶与年份算"];
+  openModal("灵田司",lines.map(l=>`<div class="font-mono text-[11px] text-zinc-400">${l}</div>`).join(''));
+}
+
+function doYushouTrain(){
+  const roll=rollD20();
+  advance(2);
+  if(roll>=12){
+    skillGain("beast",20);
+    showPage("<p>驯兽场里，一只小兽绕着木栅跑。{名}把手伸过去，它停下来，鼻子动了动。</p>",["掷得 "+roll+"，≥12 成功","驯兽技能 +20 经验"]);
+    showToast('驯兽成功','success');
+  }else{
+    S.hp=clamp(S.hp-5,0,100);
+    showPage("<p>驯兽场里，一只小兽绕着木栅跑。{名}把手伸过去，它咬了一口。</p>",["掷得 "+roll+"，<12 失败","体魄 −5"]);
+    showToast('驯兽失败','warning');
+  }
+}
+
+function doYushouContract(){
+  if(S.beasts.length===0){showToast('没有灵兽可结契','warning');return;}
+  advance(1);
+  showPage("<p>{名}把手指划开一道口子，血滴在兽的额头上。</p><p>兽舔了舔，契成了。</p>",["兽契已成","灵兽认人，不换"]);
+  showToast('兽契已成','success');
+}
+
+function doYaopuPick(){
+  const n=1+Math.floor(Math.random()*3);
+  const key="灵露草（一品，鲜叶一斤）";
+  S.inventory[key]=(S.inventory[key]||0)+n;
+  skillGain("plant",10);
+  advance(2);
+  showPage("<p>{名}蹲在垄边，一片一片地采。叶子上的露水还没干，沾在手上，凉的。</p>",["采灵露草 "+n+" 份","种植技能 +10 经验"]);
+  showToast('采得灵露草 '+n+' 份','success');
+}
+
+function doYaopuView(){
+  advance(0.5);
+  showPage("<p>一垄一垄的灵草，长得齐。垄间的细渠里有水在流，流得很慢。</p><p>有几垄是空的，土翻过，还没种。</p>",["药圃","灵露草、赤芝、寒烟草","空垄三处"]);
+}
+
+function doHoushan(){
+  const roll=rollD20();
+  advance(2);
+  if(roll>=14){
+    S.inventory["灵露草（一品，鲜叶一斤）"]=(S.inventory["灵露草（一品，鲜叶一斤）"]||0)+2;
+    showPage("<p>林子深处有一片湿的坡，坡上长着灵露草，长得比药圃里的野。</p><p>{名}采了两把，往回走的时候，听见林子里有东西在动。</p>",["掷得 "+roll+"，≥14 有收获","灵露草 +2 份","林中有动静"]);
+  }else{
+    showPage("<p>林子很密，走了半个时辰，只看见几株不入品的野草。</p><p>回头的时候，路比来的时候难认。</p>",["掷得 "+roll+"，<14 无收获","耗时 2 小时"]);
+  }
+}
+
+function doHoushanHerb(){
+  const roll=rollD20();
+  advance(1.5);
+  if(roll>=12){
+    S.inventory["灵露草（一品，干叶一斤）"]=(S.inventory["灵露草（一品，干叶一斤）"]||0)+1;
+    showPage("<p>{名}在坡上找到一片，叶子被虫咬过，但还能用。采下来，摊在石头上晒。</p>",["掷得 "+roll+"，≥12 找到","灵露草干叶 +1 份"]);
+  }else{
+    showPage("<p>找了半天，只找到几株被啃过的残株。</p>",["掷得 "+roll+"，<12 未找到"]);
+  }
+}
+
+function doShoulanView(){
+  advance(0.5);
+  showPage("<p>草堆上趴着几只小兽，眼睛半睁。有一只抬起头看了一眼，又把头埋回去。</p>",["兽栏外场","幼兽四只","可领养"]);
+}
+
+/* ========== 医堂 ========== */
+
+function doYiDiagnose(){
+  const cost=50;
+  if((S.wen||0)<cost){showToast('诊金 50 文，钱不够','warning');return;}
+  S.wen-=cost;
+  advance(0.5);
+  showPage("<p>老医修把三根手指搭在{名}腕上，闭着眼数了一会儿。</p><p>「脉象浮。最近没睡好。」</p>",["诊金 −50 文","脉象浮","体魄 "+Math.round(S.hp)+" / 100"]);
+  showToast('诊脉完毕','success');
+}
+
+function doYiBath(){
+  const cost=80;
+  if((S.wen||0)<cost){showToast('药浴 80 文，钱不够','warning');return;}
+  S.wen-=cost;
+  S.hp=clamp(S.hp+10,0,100);
+  if(typeof washBody==="function")washBody();
+  advance(1);
+  showPage("<p>药浴房的水汽从门缝里冒出来。{名}脱了衣服，坐进木桶里。</p><p>水是温的，有一点苦味。</p>",["药浴 −80 文","体魄 +10","体液已清"]);
+  showToast('药浴完毕','success');
+}
+
+function doYiDetox(){
+  const cost=200;
+  if((S.wen||0)<cost){showToast('解毒 200 文，钱不够','warning');return;}
+  S.wen-=cost;
+  advance(1);
+  showPage("<p>老医修把三根手指搭在{名}腕上，闭着眼数了一会儿。</p><p>「丹毒不深。吃一枚净毒丹就好。」</p>",["解毒 −200 文","丹毒未深"]);
+  showToast('解毒完毕','success');
+}
+
+function doWaishiTrade(){
+  advance(0.5);
+  showPage("<p>商队司的人正在点货，一箱一箱地数。</p><p>「下月初五走一趟。」他说，「带货一成抽成。」</p>",["商队","下月初五","抽成一成"]);
+}
+
+function doWaishiGuest(){
+  advance(0.5);
+  showPage("<p>外客接待的厅里坐着两个生面孔。一个穿灰袍，一个带斗笠。</p><p>他们没说话，只是看着门口。</p>",["外客二人","来历不明"]);
+}
+
+function doQingbaoBuy(){
+  const cost=100;
+  if((S.wen||0)<cost){showToast('消息 100 文一条','warning');return;}
+  S.wen-=cost;
+  advance(0.5);
+  const roll=rollD20();
+  if(roll>=10){
+    S.flags.blackHint=true;
+    showPage("<p>帘子后面递出一张纸，纸上只有一行字。</p><p>「巷子尽头，没挂招牌。」</p>",["消息 −100 文","★ 得线索：巷子尽头"]);
+  }else{
+    showPage("<p>帘子后面递出一张纸，纸上只有一行字。</p><p>「近日无事。」</p>",["消息 −100 文","无所得"]);
+  }
+}
+
+function doQingbaoBounty(){
+  const rows=[["后山野物","下品灵石 5"],["失踪弟子","下品灵石 30"],["黑市货主","中品灵石 2"],["禁地异动","上品灵石 1"]];
+  openModal("悬赏墙",rows.map(r=>`<div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70"><span class="text-zinc-500">${r[0]}</span><span class="text-amber-300">${r[1]}</span></div>`).join(''));
+}
+
+function doShanzhenGate(){
+  advance(0.5);
+  showPage("<p>山门司的人站在门口，枪靠在肩上。</p><p>「出山门？护鼎令看一下。」</p>",["山门司","需护鼎令","夜禁后不放行"]);
+}
+
+function doShanzhenPatrol(){
+  advance(2);
+  const roll=rollD20();
+  if(roll>=12){
+    showPage("<p>{名}跟着巡逻队走了一圈。山门、石阶、广场、后山，一圈下来，腿有点酸。</p>",["掷得 "+roll+"，≥12 顺利","耗时 2 小时"]);
+  }else{
+    S.hp=clamp(S.hp-6,0,100);
+    showPage("<p>{名}跟着巡逻队走了一圈。走到后山的时候，林子里有东西动了一下，{名}摔了一跤。</p>",["掷得 "+roll+"，<12 有惊","体魄 −6"]);
+  }
+}
+
+function doLishiTake(){
+  advance(0.5);
+  showPage("<p>秘境司的门上贴着一张告示，纸角被风吹得卷起来。</p><p>「试炼场在山后，进去之前先签生死状。」</p>",["历练堂","试炼场：山后","需签生死状"]);
+}
+
+function doShilian(){
+  const roll=rollD20();
+  advance(2);
+  if(roll>=13){
+    S.ling+=300;
+    showPage("<p>{名}踩上阵纹。纹路亮起来，从脚下一直亮到场地那头。</p><p>阵里有风，风是从四面来的。站了一会儿，风停了。</p>",["掷得 "+roll+"，≥13 通过","灵点 +300"]);
+    showToast('试炼通过，灵点 +300','success');
+  }else{
+    S.hp=clamp(S.hp-8,0,100);
+    showPage("<p>{名}踩上阵纹。纹路亮起来，然后一阵风从侧面撞过来，把{名}撞得往后退了两步。</p><p>阵纹暗下去了。</p>",["掷得 "+roll+"，<13 未过","体魄 −8"]);
+    showToast('试炼未过，体魄 −8','warning');
+  }
+}
+
+/* ========== 广场 ========== */
+
+function doYanwu(){
+  const g=4+Math.floor(Math.random()*6);
+  S.hp=clamp(S.hp+g,0,100);
+  S.mp=clamp(S.mp-5,0,100);
+  skillGain("dual",8);
+  advance(2);
+  showPage("<p>{名}在场边找了一根木桩，一拳一拳打上去。桩子晃，麻绳勒得手背发红。</p>",["操演 2 小时","体魄 +"+g,"灵力 −5"]);
+  showToast('操演完毕，体魄 +'+g,'success');
+}
+
+function doYanwuWatch(){
+  advance(1);
+  S.insight+=1;
+  showPage("<p>场上有两个弟子在比试。一个用剑，一个用拳。剑走得很稳，拳来得很快。</p><p>看了半个时辰，拳的那个赢了。</p>",["观战 1 小时","悟性 +1"]);
+  showToast('观战完毕，悟性 +1','success');
+}
+
+/* ========== 庶务堂其他 ========== */
+
+function doWaimenShop(){
+  const rows=[["粗麻袋","8–12 文"],["藤筐","18–30 文"],["封口陶瓮","35–60 文"],["储蜜瓷盏","15–25 文"],["玉瓶","80–160 文"]];
+  openModal("外门坊",rows.map(r=>`<div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70"><span class="text-zinc-500">${r[0]}</span><span class="text-amber-300">${r[1]}</span></div>`).join(''));
+}
+
+function doXijian(){
+  advance(1);
+  S.mp=clamp(S.mp+8,0,100);
+  showPage("<p>{名}把剑放进池里。水是黑的，剑身上那层灰一沾水就散了。</p><p>池边的水珠一颗一颗往下滴。</p>",["洗剑 1 小时","灵力 +8"]);
+  showToast('洗剑完毕，灵力 +8','success');
+}
+
+function doLingmaiView(){
+  advance(0.5);
+  showPage("<p>井口的铁栅锈了一半。井里有淡青色的光往上冒，冒得很慢。</p><p>灵气从井里出来，贴着地面散开，散到一丈外就淡了。</p>",["灵脉井","灵气浓度高","可在此打坐"]);
+}
+
+/* ========== 镇子 / 坊市 ========== */
+
+function doTown(){
+  if(typeof PRICE_SERVICES==="undefined"||typeof PRICE_UNITS==="undefined"){openModal("镇上行情","<div class='text-center py-8 text-zinc-500 text-xs'>物价数据未加载</div>");return;}
+  const rows=PRICE_SERVICES.slice(0,10).map(r=>[r.name,r.min+"~"+r.max+" "+PRICE_UNITS[r.unit].name]);
+  openModal("镇上行情",rows.map(r=>`<div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70"><span class="text-zinc-500">${r[0]}</span><span class="text-zinc-100">${r[1]}</span></div>`).join(''));
+}
+
+function doMarket(){
+  const rows=[["摆摊抽成","5%"],["拍卖抽成","10%–15%"],["一品足年灵草","1–3 下品"],["百年整株","12–35 下品"],["中品聚灵阵","45–80 下品"]];
+  openModal("坊市行情",rows.map(r=>`<div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70"><span class="text-zinc-500">${r[0]}</span><span class="text-zinc-100">${r[1]}</span></div>`).join(''));
+}
+
+function doTeahouse(){
+  S.hunger=clamp(S.hunger+15,0,100);
+  advance(0.5);
+  showPage("<p>茶棚里坐着几个人，说话声不大。{名}要了一碗粗茶，茶是苦的，喝下去喉咙里回甘。</p>",["饥饿 +15","耗时 0.5 小时"]);
+  showToast('喝茶歇脚','success');
+}
+
+function doTeahouseListen(){
+  advance(1);
+  const roll=rollD20();
+  if(roll>=12){
+    S.flags.blackHint=true;
+    showPage("<p>邻桌两个行商在说话。一个说「巷子尽头那家，最近换了货」，另一个说「别去，那地方没招牌」。</p>",["掷得 "+roll+"，≥12 听到线索","★ 得线索：巷子尽头，没挂招牌"]);
+  }else{
+    showPage("<p>邻桌在说今年的雨水，说完了说米价，说完了就走了。</p>",["掷得 "+roll+"，<12 无所得"]);
+  }
+}
+
+function doWellWater(){
+  S.mp=clamp(S.mp+5,0,100);
+  advance(0.5);
+  showPage("<p>{名}把桶放下去，绳子在手里滑。桶到底了，提上来，水是凉的。</p>",["灵力 +5"]);
+}
+
+function doAuctionView(){
+  advance(0.5);
+  showPage("<p>台子上摆着三件东西，用布盖着。台下坐着二十来个人，都不说话。</p>",["拍卖行","每月十五开拍","今日未开"]);
+}
+
+function doAuctionBid(){
+  showToast('今日未开拍','warning');
+}
+
+function doAlleyWalk(){
+  const roll=rollD20();
+  advance(1);
+  if(roll>=10){
+    showPage("<p>巷子很窄，走了十几步，前面有光。光是从门缝里透出来的。</p>",["掷得 "+roll+"，≥10 找到门","黑市入口在前"]);
+  }else{
+    S.hp=clamp(S.hp-3,0,100);
+    showPage("<p>巷子很窄，走到一半，脚下踩到一块松的石头，崴了一下。</p>",["掷得 "+roll+"，<10 崴脚","体魄 −3"]);
+  }
+}
+
+/* ========== 双修 ========== */
+
+function doUnion(){
+  if(S.loc!=="hall"&&S.loc!=="cave"){
+    showToast('这里不方便，回中央大厅或居住洞室','warning');
+    return;
+  }
+  if(typeof generateDualText!=="function"||typeof DUAL_SIZES==="undefined"||typeof DUAL_SPECIES==="undefined"){
+    showToast('双修文案库未加载','error');
+    return;
+  }
+  S.battle={active:true,turn:0,stage:"fore",arousal:0,stamina:100,combo:0,used:{},beforeYear:S.plants[0].year,beforeTier:tierOf(S.plants[0].year)};
+
+  const tier=tierOf(S.plants[0].year);
+  const tierIdx=TIERS.findIndex(t=>t[1]===tier);
+  let size="small";
+  if(tierIdx<=2)size="small";
+  else if(tierIdx<=4)size="medium";
+  else if(tierIdx<=6)size="large";
+  else size="huge";
+
+  let species="vine";
+  const pname=S.plants[0].name;
+  if(pname.indexOf("藤")>=0||pname.indexOf("小藤")>=0)species="vine";
+  else if(pname.indexOf("莲")>=0||pname.indexOf("花")>=0)species="flower";
+  else if(pname.indexOf("兽")>=0)species="beast";
+  else species="vine";
+
+  const partnerCount=1;
+  const gen=generateDualText({size:size,species:species,partnerCount:partnerCount});
+
+  if(typeof resetPlantCombo==="function")resetPlantCombo();
+
+  const sysLines=["交合开始","对象　"+S.plants[0].name,"尺寸　"+DUAL_SIZES[size].name,"物种　"+DUAL_SPECIES[species].name,"阶段　进入前","兴奋 0 / 100　体力 100 / 100"];
+
+  showPage("<p>"+gen.fore+"</p>",sysLines);
+
+  S.battle.gen=gen;
+  S.battle.species=species;
+  renderBattleActions();
+}
+
+function renderBattleActions(){
+  const g=document.getElementById('actions');
+  g.innerHTML="";
+  const b=S.battle;
+  if(!b||!b.active){renderActions();return}
+
+  const PLANT_ACTS=[
+    {key:"vine",name:"缠绕",stage:["fore","insert","thrust"],a:6,s:3},
+    {key:"probe",name:"试探",stage:["fore","insert"],a:8,s:5},
+    {key:"enter",name:"挺入",stage:["insert","thrust"],a:12,s:9},
+    {key:"deep",name:"深顶",stage:["thrust"],a:14,s:12},
+    {key:"grind",name:"碾磨",stage:["thrust"],a:11,s:8},
+    {key:"fast",name:"急抽",stage:["thrust","climax"],a:16,s:14},
+    {key:"tendril",name:"扫弄",stage:["fore","insert","thrust"],a:9,s:6},
+    {key:"fill",name:"灌注",stage:["climax"],a:20,s:10},
+    {key:"withdraw",name:"退出",stage:["climax","after"],a:-4,s:2}
+  ];
+
+  PLANT_ACTS.forEach(a=>{
+    if(a.stage.indexOf(b.stage)<0)return;
+    const chainable=(typeof canChainPlant==="function")?canChainPlant(a.key):true;
+    const el=document.createElement('button');
+    el.className="act-btn battle"+(chainable?"":" opacity-40");
+    el.innerHTML=`<i data-lucide="sparkle" class="w-4 h-4"></i><span>${a.name}</span>`;
+    el.onclick=()=>doPlantTurn(a.key);
+    g.appendChild(el);
+  });
+
+  const end=document.createElement('button');
+  end.className="act-btn";
+  end.innerHTML=`<i data-lucide="x" class="w-4 h-4"></i><span>收势</span>`;
+  end.onclick=()=>{
+    showPage("<p>{名}把手按在它肩上，示意停下。</p>",["收势","本场未达高潮","不计增龄与灵点"]);
+    S.battle=null;
+    if(typeof resetPlantCombo==="function")resetPlantCombo();
+    renderActions();
+    showToast('已收势，本场未结算','info');
+  };
+  g.appendChild(end);
+  try{ lucide.createIcons(); }catch(e){}
+}
+
+function doPlantTurn(key){
+  const b=S.battle;
+  if(!b||!b.active)return;
+
+  const PLANT_ACTS=[
+    {key:"vine",name:"缠绕",stage:["fore","insert","thrust"],a:6,s:3},
+    {key:"probe",name:"试探",stage:["fore","insert"],a:8,s:5},
+    {key:"enter",name:"挺入",stage:["insert","thrust"],a:12,s:9},
+    {key:"deep",name:"深顶",stage:["thrust"],a:14,s:12},
+    {key:"grind",name:"碾磨",stage:["thrust"],a:11,s:8},
+    {key:"fast",name:"急抽",stage:["thrust","climax"],a:16,s:14},
+    {key:"tendril",name:"扫弄",stage:["fore","insert","thrust"],a:9,s:6},
+    {key:"fill",name:"灌注",stage:["climax"],a:20,s:10},
+    {key:"withdraw",name:"退出",stage:["climax","after"],a:-4,s:2}
+  ];
+
+  const act=PLANT_ACTS.find(a=>a.key===key);
+  if(!act)return;
+
+  b.turn++;
+
+  const comboBonus=(typeof plantComboBonus==="function")?plantComboBonus():1.0;
+  let ag=Math.round(act.a*comboBonus);
+  let sc=act.s;
+
+  const sensKeys=["hou","rectum","colon","cervix","womb"];
+  let m=0;
+  sensKeys.forEach(k=>{
+    const lv=sensLevelOf(S.sens[k]).lv;
+    m=Math.max(m,0.6+lv*0.17);
+  });
+  ag=Math.round(ag*m);
+  sc=Math.round(sc*(0.7+m*0.35));
+
+  b.arousal=clamp(b.arousal+ag,0,100);
+  b.stamina=clamp(b.stamina-sc,0,100);
+
+  if(typeof pushPlantCombo==="function")pushPlantCombo(key);
+
+  let ns="fore";
+  STAGES.forEach(st=>{if(b.arousal>=st[2])ns=st[0]});
+  const changed=ns!==b.stage;
+  b.stage=ns;
+  const stageName=(STAGES.find(s=>s[0]===b.stage)||STAGES[0])[1];
+
+  const actText=(typeof getPlantActText==="function")?getPlantActText(key,b.arousal):"";
+  const comboText=(typeof plantComboDesc==="function")?plantComboDesc():"";
+
+  const sysLines=[
+    "回合 "+b.turn+"　"+act.name,
+    "兴奋 "+Math.round(b.arousal)+" / 100",
+    "体力 "+Math.round(b.stamina)+" / 100",
+    "阶段　"+stageName+(changed?"（推进）":""),
+    "连招　"+(comboText||"无"),
+    "连招加成　×"+comboBonus.toFixed(2)
+  ];
+
+  const fallback="<p>"+act.name+"。兴奋 +"+ag+"，体力 −"+sc+"。</p>"+(changed?"<p class='text-violet-300 text-xs'>—— "+stageName+" ——</p>":"")+(actText?"<p>"+actText+"</p>":"");
+
+  showPage(fallback,sysLines);
+
+  if(b.arousal>=100){
+    settleBattle();
+  }else if(b.stamina<=0){
+    showToast('体力耗尽，本场中止','warning');
+    S.battle=null;
+    if(typeof resetPlantCombo==="function")resetPlantCombo();
+    renderActions();
+  }else{
+    renderBattleActions();
+  }
+}
+
+function settleBattle(){
+  const b=S.battle;
+  if(!b)return;
+  const p=S.plants[0];
+  const beforeYear=b.beforeYear,beforeTier=b.beforeTier;
+  const dualLv=skillOf("dual").lv;
+  const ling=Math.round(beforeYear*100*(1+(dualLv-1)*0.05));
+  const pregActive=(S.breed.seed.batch!=="无"&&S.breed.seed.count>0&&S.breed.seed.pct<100);
+  const ageAdd=pregActive?0:50;
+  p.year+=ageAdd;
+  const afterTier=tierOf(p.year);
+  const hpBefore=S.hp;
+  S.hp=clamp(S.hp+5,0,100);
+  S.charm+=5;
+
+  const detail=[];
+  let total=0;
+  SENS.forEach(sp=>{
+    const times=Math.min(3,b.used[sp[0]]||0);
+    if(times<=0)return;
+    const gain=sp[2]*times;
+    const before=S.sens[sp[0]];
+    const after=Math.min(100,before+gain);
+    const real=after-before;
+    S.sens[sp[0]]=after;
+    total+=real;
+    detail.push(sp[1]+"　+"+real+"（"+before+"→"+after+"，Lv."+sensLevelOf(after).lv+" "+sensLevelOf(after).name+"）");
+  });
+
+  S.unionCount++;
+  if(!pregActive)S.ling+=ling;
+  S.lastUnion=S.totalMin;
+
+  const sys=["与 "+p.name+" 双修 1 次"];
+  if(pregActive)sys.push("孕期交合　不给灵植增龄、不产灵点");
+  else sys.push("灵点 +"+ling+"　"+p.name+" "+beforeYear+"→"+p.year+" 年"+(beforeTier!==afterTier?"（"+beforeTier+"→"+afterTier+"）":""));
+  sys.push("体魄 +"+(S.hp-hpBefore)+"　魅力 +5");
+  sys.push("沉溺值 "+total+"　回合数 "+b.turn);
+  detail.forEach(l=>sys.push(l));
+
+  const sk=skillGain("dual",15);
+  if(sk&&sk.up)sys.push("★ 双修 升至 Lv."+sk.after);
+
+  if(pregActive){
+    const seed=S.breed.seed;
+    const before=seed.pct||0;
+    let after,capped=false;
+    let raw=0,add=0;
+    if(before>=70){
+      after=Math.min(100,before+1);
+      capped=true;
+      seed.favor=Math.min(20,(seed.favor||0)+1);
+    }else{
+      raw=rollD20();
+      add=raw+5;
+      after=Math.min(70,before+add);
+    }
+    seed.pct=after;
+    sys.push("── 孕胎加速 ──");
+    sys.push("目标　"+seed.batch);
+    if(capped)sys.push("已封顶　本次只加 1%，折余泽 +1（累计 "+seed.favor+"）");
+    else sys.push("掷得 "+raw+"，+5 得 "+add+"%");
+    sys.push("进度　"+before+"% → "+after+"%");
+    if(after>=100)sys.push("★ 该胎已成熟可产");
+    S.diceLog.push({turn:S.unionCount,time:clockText(),raw:raw,add:add,before:before,after:after,capped:capped});
+    if(S.diceLog.length>30)S.diceLog.shift();
+  }
+
+  advance(1);
+
+  const fallback="<p>"+(b.gen?b.gen.after:"热流还在最深处，一时没有退。{名}侧躺着，把腿蜷起来，蜷到一半又放开。")+"</p>";
+  showPage(fallback,sys);
+
+  if(typeof resetPlantCombo==="function")resetPlantCombo();
+  S.battle=null;
+  renderActions();
+  showToast('双修完成，灵点 +'+ling,'success');
+}
+
+/* ========== 灵田 ========== */
+
+function doFieldPanel(){
+  const lines=["田块数　"+S.fields.length+" 块","四块合计　"+fieldSum()+" 日"];
+  S.fields.forEach(f=>{
+    const crops=S.plants.filter(p=>p.field===f.id);
+    lines.push("────────");
+    lines.push(f.name+"　"+f.level+"　修正 "+(f.mod>=0?"+":"")+f.mod+"%");
+    lines.push("供灵　"+f.days+" / "+f.target+" 日");
+    if(crops.length===0)lines.push("作物　空");
+    else crops.forEach(p=>lines.push("作物　"+p.name+"　"+tierOf(p.year)+" · "+p.year+"年"));
+  });
+  openModal("灵田总览",lines.map(l=>`<div class="font-mono text-[11px] ${l==="────────"?'text-zinc-700':'text-zinc-400'}">${l}</div>`).join(''));
+}
+
+function doPlantList(){
+  const lines=["总数　"+S.plants.length+" 株"];
+  S.plants.forEach(p=>{
+    const tier=tierOf(p.year);
+    const f=S.fields.find(x=>x.id===p.field);
+    lines.push("────────");
+    lines.push(p.name+"　"+tier+"　"+p.year+" 年");
+    lines.push("位置　"+(f?f.name:"未定田块")+"　"+(p.open?"已开智":"未开智"));
+    lines.push("契约　"+(p.contract?"已结契":"未结契"));
+  });
+  openModal("灵植名录",lines.map(l=>`<div class="font-mono text-[11px] ${l==="────────"?'text-zinc-700':'text-zinc-400'}">${l}</div>`).join(''));
+}
+
+function doSplit(){
+  const p=S.plants[0];
+  const tier=tierOf(p.year);
+  const base={ "凡植":[1,0,0],"一品":[3,1,0],"二品":[6,3,1],"三品":[9,5,2],"四品":[12,7,3],"五品":[15,9,4],"六品":[18,11,5],"七品":[21,13,6],"八品":[24,15,7],"九品":[27,17,8],"仙品":[30,19,9] };
+  const sp=(base[tier]||base["凡植"]).slice();
+  const plantLv=skillOf("plant").lv;
+  sp[0]+=Math.floor(sp[0]*(plantLv-1)*0.05);
+  const res={"一品":0,"二品":0,"凡植":0};
+  for(let i=0;i<sp[0];i++){
+    const roll=Math.random()*100;
+    let r;
+    if(roll<sp[1])r="一品";
+    else if(roll<sp[1]+sp[2])r="二品";
+    else r="凡植";
+    res[r]++;
+  }
+  let cnt=S.plants.length+1;
+  Object.keys(res).forEach(t=>{
+    for(let i=0;i<res[t];i++){
+      S.plants.push({id:"P"+(cnt++),name:p.name+"分株"+(cnt-1),year:t==="凡植"?0:(t==="一品"?0:10),open:false,contract:false,main:false,field:null});
+    }
+  });
+  skillGain("plant",8);
+  advance(1);
+  showPage("<p>藤蔓轻轻颤了一下，从根部分出"+sp[0]+"条细枝，一条一条落在地上。</p>",["分植 "+p.name+"（"+tier+"）","共 "+sp[0]+" 株","一品 "+res["一品"]+" 株　二品 "+res["二品"]+" 株　凡植 "+res["凡植"]+" 株"]);
+  showToast('分植完成，共 '+sp[0]+' 株','success');
+}
+
+function doSupply(){
+  const f=S.fields[Math.floor(Math.random()*S.fields.length)];
+  if(S.honeyZhu<8){
+    showPage("<p>{名}蹲在田埂上，墨团跟着蹲下来。</p>",["中田升上田需每日 4000 灵点","当前筑基蜜 "+S.honeyZhu+" 滴，不足 8 滴"]);
+    showToast('筑基蜜不足 8 滴','warning');
+    return;
+  }
+  S.honeyZhu-=8;
+  f.days++;
+  skillGain("plant",10);
+  advance(1);
+  showPage("<p>灵气一点点渗进土里，土色从浅转深。</p>",[f.name+" 供田 1 日","消耗筑基蜜 8 滴","进度 "+f.days+" / "+f.target]);
+  showToast(f.name+' 供田 1 日','success');
+}
+
+function doAssign(){
+  const un=S.plants.filter(p=>!p.field);
+  if(un.length===0){
+    showPage("<p>墨团翻了翻名录。</p>",["全部植株已定田块"]);
+    return;
+  }
+  const f=S.fields.find(x=>x.days===0)||S.fields[0];
+  const p=un[0];
+  p.field=f.id;
+  advance(0.5);
+  showPage("<p>{名}把"+p.name+"的根须理开，埋进"+f.name+"的土里。</p>",["移栽 "+p.name+"（"+tierOf(p.year)+"）→ "+f.name,"剩余待定 "+(un.length-1)+" 株"]);
+  showToast('已移栽 '+p.name,'success');
+}
+
+/* ========== 丹药 ========== */
+
+function doPillPanel(){
+  if(typeof PILL_TIER_INFO==="undefined"){openModal("丹药总览","<div class='text-center py-8 text-zinc-500 text-xs'>丹药数据未加载</div>");return;}
+  const lines=["丹药枚数　"+S.pills.length+" 枚"];
+  S.pills.forEach(p=>{
+    const t=PILL_TIER_INFO.find(x=>x.key===p.tierKey)||PILL_TIER_INFO[0];
+    lines.push("────────");
+    lines.push(p.name+"　"+t.name);
+    lines.push("经验　"+p.exp+" / "+t.exp);
+    lines.push("纯度　"+p.purity+"%　自由度 "+p.free+" / "+t.freeMax);
+    lines.push("丹纹　"+(p.seal?"封圆":"未成")+(p.sealType?"（"+p.sealType.name+"）":""));
+    lines.push("位置　"+(p.pos==="store"?"外仓丹匣":p.pos==="body"?"后穴温养":"在养"));
+  });
+  openModal("丹药总览",lines.map(l=>`<div class="font-mono text-[11px] ${l==="────────"?'text-zinc-700':'text-zinc-400'}">${l}</div>`).join(''));
+}
+
+function doPillWarm(){
+  const p=S.pills[0];
+  if(!p){showToast('没有可温养的丹药','warning');return;}
+  if(p.pos==="body"){showToast('这枚已经在后穴温养中','warning');return;}
+  p.pos="body";
+  S.breed.pill={name:p.name,tier:p.tierKey,hours:0,need:168};
+  advance(1);
+  showPage("<p>{名}把丹片收进掌心，慢慢送进去。</p><p>后穴里的温度把它裹住，丹纹上的光一点点亮起来。</p>",["温养开始",p.name,"需连续 168 小时","期间不可开炉"]);
+  showToast('温养开始','success');
+}
+
+function doPillCheck(){
+  const p=S.pills[0];
+  if(!p){showToast('没有丹药','warning');return;}
+  const t=PILL_TIER_INFO.find(x=>x.key===p.tierKey)||PILL_TIER_INFO[0];
+  const rows=[
+    ["丹药",p.name],["当前品阶",t.name],["经验",p.exp+" / "+t.exp],["纯度",p.purity+"%"],
+    ["纯度判定",p.purity<50?"药效减半，丹毒+1":p.purity>90?"可触发纯丹异象":"正常"],
+    ["自由度",p.free],["丹纹",(p.seal?"封圆":"未成")+(p.sealType?"（"+p.sealType.name+"）":"")],
+    ["位置",p.pos==="store"?"外仓丹匣":p.pos==="body"?"后穴温养":"在养"]
+  ];
+  openModal("丹药核验",rows.map(r=>`<div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70"><span class="text-zinc-500">${r[0]}</span><span class="text-zinc-100">${r[1]}</span></div>`).join(''));
+}
+
+function doDanling(){
+  const p=S.pills[0];
+  if(!p){showToast('没有丹药','warning');return;}
+  if(!p.danling){
+    openModal("丹灵状态",`
+      <div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70"><span class="text-zinc-500">状态</span><span class="text-zinc-100">未诞生</span></div>
+      <div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70"><span class="text-zinc-500">条件</span><span class="text-zinc-100">丹纹初成 + 高阶品阶</span></div>
+      <div class="p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70 text-zinc-500">丹灵诞生条件原稿未给，不擅自生成。</div>`);
+    return;
+  }
+  openModal("丹灵状态",`
+    <div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70"><span class="text-zinc-500">名称</span><span class="text-zinc-100">${p.danling}</span></div>
+    <div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70"><span class="text-zinc-500">等级</span><span class="text-zinc-100">L0 灵胚</span></div>
+    <div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70"><span class="text-zinc-500">亲密度</span><span class="text-zinc-100">0</span></div>`);
+}
+
+function doFirePanel(){
+  if(typeof FIRE_TIERS==="undefined"){openModal("火种","<div class='text-center py-8 text-zinc-500 text-xs'>火种数据未加载</div>");return;}
+  const f=S.fire;
+  const t=FIRE_TIERS[f.stageIdx];
+  const rows=[
+    ["火种",t.name+"　"+f.marks+" 纹"],["基础值",t.base+" 缕"],
+    ["下一纹",fireMarkCost(f.stageIdx,f.marks+1)+" 缕"],["九纹累计",fireTotalMarks(f.stageIdx)+" 缕"],
+    ["升阶总耗",fireUpgradeCost(f.stageIdx)+" 缕"],["约合灵石",t.stone+" 块"],
+    ["火候修正",(t.fireMod>=0?"+":"")+t.fireMod+"%"],["炸炉修正",(t.boomMod>=0?"+":"")+t.boomMod+"%"],
+    ["可承丹药品阶",t.pillTier],["亲密度",f.affinity],["状态",f.restUntil>S.totalMin?"静养中":"可用"]
+  ];
+  openModal("火种",rows.map(r=>`<div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70"><span class="text-zinc-500">${r[0]}</span><span class="text-zinc-100">${r[1]}</span></div>`).join(''));
+}
+
+function doFireMark(){
+  const f=S.fire;
+  if(f.marks>=9){showToast('九纹已满，需升阶','warning');return;}
+  const cost=fireMarkCost(f.stageIdx,f.marks+1);
+  if(S.ling<cost){showToast('灵点不足：需 '+cost+'，现有 '+S.ling,'warning');return;}
+  S.ling-=cost;
+  f.marks++;
+  skillGain("alchemy",15);
+  advance(1);
+  showPage("<p>火种在炉底翻了一下，第"+f.marks+"道纹路慢慢亮起来。</p>",["引火纹成功","第"+f.marks+"纹","消耗 "+cost+" 灵点","剩余 "+S.ling]);
+  showToast('引火纹成功，第'+f.marks+'纹','success');
+}
+
+function doFireUp(){
+  const f=S.fire;
+  if(f.marks<9){showToast('九纹未满，不能升阶。当前 '+f.marks+'/9','warning');return;}
+  if(f.stageIdx>=FIRE_TIERS.length-1){showToast('已至神火，无法再升','warning');return;}
+  const cost=fireUpgradeCost(f.stageIdx);
+  if(S.ling<cost){showToast('灵点不足：需 '+cost+'，现有 '+S.ling,'warning');return;}
+  S.ling-=cost;
+  f.stageIdx++;
+  f.marks=0;
+  advance(3);
+  showPage("<p>炉底的火猛地窜起来，把整个工坊照得发白。</p>",["升阶成功",FIRE_TIERS[f.stageIdx].name,"消耗 "+cost+" 灵点","纹数归零","剩余 "+S.ling]);
+  showToast('火种升阶成功：'+FIRE_TIERS[f.stageIdx].name,'success');
+}
+
+function doBeastPanel(){
+  if(S.beasts.length===0){
+    openModal("灵兽档案",`<div class="text-center py-8 text-zinc-500 text-xs">尚无灵兽。可在坊市购入或任务堂领取。</div>`);
+    return;
+  }
+  const lines=["总数　"+S.beasts.length+" 只"];
+  S.beasts.forEach(b=>{
+    lines.push("────────");
+    lines.push(b.name+"　"+b.tier);
+    lines.push("年龄　"+b.age+" 年");
+    lines.push("状态　"+(b.restUntil>S.totalMin?"休养中":"可繁殖"));
+  });
+  openModal("灵兽档案",lines.map(l=>`<div class="font-mono text-[11px] ${l==="────────"?'text-zinc-700':'text-zinc-400'}">${l}</div>`).join(''));
+}
+
+function doBeastBreed(){
+  if(S.beasts.length===0){showToast('没有灵兽','warning');return;}
+  const b=S.beasts[0];
+  if(b.restUntil>S.totalMin){
+    showToast('休养中，还需 '+Math.ceil((b.restUntil-S.totalMin)/1440)+' 日','warning');
+    return;
+  }
+  const born=2+Math.floor(Math.random()*2);
+  let alive=0;
+  for(let i=0;i<born;i++){if(Math.random()*100<70)alive++}
+  b.restUntil=S.totalMin+3*30*1440;
+  skillGain("beast",20);
+  advance(2);
+  showPage("<p>"+b.name+"伏在草堆里，身子一阵一阵地抽。</p>",["繁殖　"+b.name,"出生 "+born+" 只","存活 "+alive+" 只","休养 3 月"]);
+  showToast('繁殖完成，存活 '+alive+' 只','success');
+}
+
+function doHomeUp(){
+  const key=S.loc;
+  const HOMES=[
+    {key:"hall",name:"中央大厅",max:5,cost:[0,300,800,2000,5000]},
+    {key:"spring",name:"灵泉室",max:5,cost:[0,400,1000,2500,6000]},
+    {key:"soil",name:"灵土区",max:5,cost:[0,500,1200,3000,7000]},
+    {key:"cave",name:"居住洞室",max:5,cost:[0,200,600,1500,4000]},
+    {key:"store",name:"储物工坊",max:5,cost:[0,350,900,2200,5500]},
+    {key:"gate",name:"山谷入口",max:5,cost:[0,150,500,1200,3000]}
+  ];
+  const h=HOMES.find(x=>x.key===key);
+  if(!h){showToast('这里不能升级','warning');return;}
+  const lv=S.homes[key];
+  if(lv>=h.max){showToast(h.name+' 已满级','warning');return;}
+  const cost=h.cost[lv];
+  if(S.ling<cost){showToast('灵点不足：需 '+cost+'，现有 '+S.ling,'warning');return;}
+  S.ling-=cost;
+  S.homes[key]=lv+1;
+  advance(2);
+  showPage("<p>石壁上的纹路亮了一下，又暗下去。</p>",["升级 "+h.name,"Lv."+lv+" → Lv."+(lv+1),"消耗 "+cost+" 灵点","剩余 "+S.ling]);
+  showToast(h.name+' 升至 Lv.'+(lv+1),'success');
+}
+
+function doValley(){
+  S.contrib+=10;
+  advance(1);
+  showPage("<p>执事抬头看了一眼，把木牌翻过来记了一笔。</p>",["贡献点 +10","当前 "+S.contrib]);
+  showToast('贡献点 +10','success');
+}
+
+function doGuildPanel(){
+  const lines=["当前委托　"+(S.guild.active?S.guild.active.name:"无"),"进度　"+(S.guild.active?S.guild.progress+"/"+S.guild.active.days+" 日":"—"),"可接委托　"+GUILD_ORDERS.length+" 项"];
+  GUILD_ORDERS.forEach(o=>{
+    lines.push("────────");
+    lines.push(o.name+"　"+o.days+" 日");
+    lines.push("需求　"+o.need);
+    lines.push("报酬　"+o.pay);
+  });
+  openModal("大型商行",lines.map(l=>`<div class="font-mono text-[11px] ${l==="────────"?'text-zinc-700':'text-zinc-400'}">${l}</div>`).join(''));
+}
+
+function doGuildTake(){
+  if(S.guild.active){showToast('手上还有委托未交','warning');return;}
+  const o=GUILD_ORDERS[Math.floor(Math.random()*GUILD_ORDERS.length)];
+  S.guild.active=o;
+  S.guild.progress=0;
+  showPage("<p>柜台上推过来一张契纸，墨迹还没干。</p>",["接下委托","需求　"+o.need,"报酬　"+o.pay,"期限　"+o.days+" 日"]);
+  showToast('已接下委托：'+o.name,'success');
+}
+
+function doGuildWork(){
+  if(!S.guild.active){showToast('没有在做的委托','warning');return;}
+  S.guild.progress++;
+  const o=S.guild.active;
+  let sys;
+  if(S.guild.progress>=o.days){
+    S.guild.active=null;
+    S.guild.progress=0;
+    S.contrib+=30;
+    S.stone+=5;
+    sys=["委托完成","报酬　"+o.pay,"贡献点 +30","下品灵石 +5"];
+  }else{
+    sys=["委托推进",o.name,S.guild.progress+"/"+o.days+" 日"];
+  }
+  skillGain("trade",10);
+  advance(4);
+  showPage("<p>{名}把手上的活做完一段，记在契纸背面。</p>",sys);
+  showToast(S.guild.active?'委托推进':'委托完成','success');
+}
+
+/* ========== 面板 / 存档 / 弹窗 ========== */
+
+function openPanelPage(){
+  let sum=0;
+  SENS.forEach(sp=>{sum+=Number(S.sens[sp[0]])||0});
+  const curRegionKey=(typeof regionOfNode==="function"?regionOfNode(S.loc):null)||S.loc;
+  const curRegion=(typeof REGIONS!=="undefined")?REGIONS[curRegionKey]:null;
+  const curNode=(typeof NODES!=="undefined")?NODES[S.loc]:null;
+  const rows=[
+    ["姓名",S.hero.name],
+    ["性别",S.hero.sex==="male"?"男性（后穴含子宫）":"女性"],
+    ["发型 / 瞳色",(HAIRS[S.hero.hair]||"—")+" / "+(EYES[S.hero.eye]||"—")],
+    ["境界",realmName()],
+    ["所在",(curRegion?curRegion.name+" · ":"")+(curNode?curNode.name:"未知")],
+    ["灵点",S.ling+" / "+nextNeed()],
+    ["魅力 / 根骨 / 悟性",S.charm+" / "+S.root+" / "+S.insight],
+    ["敏感合计",sum+" / 800　总级 "+sensTotalLevel()+" / 80"],
+    ["技能加成","+"+sensSkillBonus()+"%"],
+    ["交合场次",S.unionCount],
+    ["炼气蜜 / 筑基蜜",S.honeyQi+" 滴 / "+S.honeyZhu+" 滴"],
+    ["今日采蜜",S.usedToday+" / "+(20+5*S.extractCount)],
+    ["暴露值",(S.exposure||0)+" / 100"],
+    ["淫荡声望",(S.fameLust||0)+" / 100"],
+    ["身上",(typeof fluidSummary==="function"?fluidSummary():"干净")],
+    ["袭击概率",(typeof assaultChance==="function"?assaultChance():0)+"%"],
+    ["合欢阁好感",(S.toys.favor||0)+" / 100　"+(typeof toysFavorTier==="function"?toysFavorTier().name:"—")],
+    ["合欢阁赊账","中品 "+(typeof toysCreditUsed==="function"?toysCreditUsed():0)+" / "+(typeof toysCreditLimit==="function"?toysCreditLimit():0)],
+    ["弟子房次数",(S.dualNpc&&S.dualNpc.dorm?S.dualNpc.dorm.count:0)+" 次"],
+    ["居民区次数",(S.dualNpc&&S.dualNpc.resident?S.dualNpc.resident.count:0)+" 次"],
+    ["主线",(typeof questProgressText==="function"?questProgressText():"—")],
+    ["AI 接口",(typeof YWG_AI!=="undefined"&&YWG_AI.isReady())?"已配置":"未配置"]
+  ];
+  openModal("角色面板",rows.map(r=>`<div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70"><span class="text-zinc-500">${r[0]}</span><span class="text-zinc-100 text-right max-w-[60%] break-words">${r[1]}</span></div>`).join(''));
+}
+
+function openSavePage(){
+  const arr=readSaves();
+  let rows=arr.map((s,i)=>`
+    <div class="p-3 rounded-xl border border-zinc-800 bg-zinc-950/60 flex items-center justify-between gap-2">
+      <div>
+        <div class="text-sm text-zinc-100">${s.hero||'姜沅'} <span class="text-[10px] text-zinc-500">${s.realm||''}</span></div>
+        <div class="text-[10px] text-zinc-500 font-mono mt-0.5">${s.at||''} · ${s.loc||''}</div>
+      </div>
+      <button onclick="loadSlot(${i})" class="px-2.5 py-1.5 rounded-lg bg-violet-600/20 hover:bg-violet-600/30 border border-violet-500/40 text-[11px] text-violet-200 transition">读取</button>
+    </div>`).join('');
+  if(!rows)rows='<div class="text-center py-8 text-zinc-500 text-xs">暂无存档</div>';
+  openModal("存档",rows+`
+    <button onclick="saveNow()" class="w-full mt-3 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white text-sm font-semibold transition">保存当前进度</button>`);
+}
+
+function readSaves(){
+  try{
+    const raw=localStorage.getItem(SAVE_KEY);
+    if(!raw)return [];
+    const arr=JSON.parse(raw);
+    return Array.isArray(arr)?arr.filter(Boolean):[];
+  }catch(e){return []}
+}
+
+function saveNow(){
+  const arr=readSaves();
+  const curRegionKey=(typeof regionOfNode==="function"?regionOfNode(S.loc):null)||S.loc;
+  const curRegion=(typeof REGIONS!=="undefined")?REGIONS[curRegionKey]:null;
+  const curNode=(typeof NODES!=="undefined")?NODES[S.loc]:null;
+  arr.unshift({
+    at:clockText(),
+    realm:realmName(),
+    ling:S.ling,
+    hero:S.hero.name,
+    plant:S.plants[0].name+" "+S.plants[0].year+"年",
+    union:S.unionCount,
+    loc:(curRegion?curRegion.name+" · ":"")+(curNode?curNode.name:"未知"),
+    data:JSON.parse(JSON.stringify(S))
+  });
+  if(arr.length>20)arr.pop();
+  localStorage.setItem(SAVE_KEY,JSON.stringify(arr));
+  localStorage.setItem(SLOT_KEY,"0");
+  closeModal();
+  showToast('已保存当前进度','success');
+}
+
+function loadSlot(i){
+  const arr=readSaves();
+  if(!arr[i])return;
+  localStorage.setItem(SLOT_KEY,String(i));
+  S=freshState();
+  Object.keys(arr[i].data).forEach(k=>{S[k]=arr[i].data[k]});
+  sanitizeState();
+  if(typeof mapView!=="undefined")mapView.inited=false;
+  closeModal();
+  renderAll();
+  renderActions();
+  showPage("<p>{名}睁开眼，石壁上的苔藓还是那样湿。</p><p>墨团从石缝里探出头。</p><p>「回来了。」它说。</p>",["读档完成",arr[i].at,arr[i].realm]);
+  showToast('已读取存档','success');
+}
+
+function openModal(title,html){
+  document.getElementById('modal-title').textContent=nm(title);
+  document.getElementById('modal-body').innerHTML=nm(html);
+  const m=document.getElementById('modal');
+  m.classList.remove('hidden');
+  m.classList.add('flex');
+  try{ lucide.createIcons(); }catch(e){}
+}
+
+function closeModal(){
+  const m=document.getElementById('modal');
+  m.classList.add('hidden');
+  m.classList.remove('flex');
+}
+
+function showToast(message,type='info'){
+  const container=document.getElementById('toast-container');
+  const toast=document.createElement('div');
+  const styles={
+    success:'bg-emerald-950/90 border-emerald-500/40 text-emerald-200',
+    error:'bg-rose-950/90 border-rose-500/40 text-rose-200',
+    warning:'bg-amber-950/90 border-amber-500/40 text-amber-200',
+    info:'bg-zinc-900/95 border-violet-500/40 text-zinc-200'
+  };
+  const icons={success:'check-circle-2',error:'alert-circle',warning:'alert-triangle',info:'sparkles'};
+  toast.className=`pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border backdrop-blur-md shadow-xl text-xs font-medium transition-all duration-300 ${styles[type]||styles.info}`;
+  toast.innerHTML=`<i data-lucide="${icons[type]||'info'}" class="w-4 h-4 shrink-0"></i><span class="leading-snug">${nm(message)}</span>`;
+  container.appendChild(toast);
+  try{ lucide.createIcons(); }catch(e){}
+  setTimeout(()=>{toast.classList.add('opacity-0','-translate-y-2');setTimeout(()=>toast.remove(),300)},3200);
+}
+
+/* ========== 钱包 ========== */
+
+const UNIT_RATE={wen:1,xia:1000,zhong:100000,shang:10000000,ji:1000000000,ling:50000000000,gong:100};
+
+function toWen(amount,unit){return amount*(UNIT_RATE[unit]||1);}
+
+function getWallet(){
+  return {wen:S.wen||0,xia:S.stone||0,zhong:S.stoneZhong||0,shang:S.stoneShang||0,ji:S.stoneJi||0,ling:S.lingJing||0,gong:S.contrib||0};
+}
+
+function walletTotalWen(){
+  const w=getWallet();
+  return toWen(w.wen,"wen")+toWen(w.xia,"xia")+toWen(w.zhong,"zhong")+toWen(w.shang,"shang")+toWen(w.ji,"ji")+toWen(w.ling,"ling");
+}
+
+function payWen(cost){
+  if(walletTotalWen()<cost)return false;
+  let remain=cost;
+  const order=["wen","xia","zhong","shang","ji","ling"];
+  const keys={wen:"wen",xia:"stone",zhong:"stoneZhong",shang:"stoneShang",ji:"stoneJi",ling:"lingJing"};
+  for(const u of order){
+    if(remain<=0)break;
+    const have=S[keys[u]]||0;
+    const haveWen=toWen(have,u);
+    if(haveWen<=0)continue;
+    if(haveWen<=remain){remain-=haveWen;S[keys[u]]=0;}
+    else{
+      const need=Math.ceil(remain/UNIT_RATE[u]);
+      S[keys[u]]=have-need;
+      remain-=need*UNIT_RATE[u];
+    }
+  }
+  return true;
+}
+
+function earnWen(amount){
+  S.wen=(S.wen||0)+amount;
+  while(S.wen>=1000){S.wen-=1000;S.stone=(S.stone||0)+1;}
+  while((S.stone||0)>=100){S.stone-=100;S.stoneZhong=(S.stoneZhong||0)+1;}
+  while((S.stoneZhong||0)>=100){S.stoneZhong-=100;S.stoneShang=(S.stoneShang||0)+1;}
+}
+
+function priceText(min,max,unit){
+  const u=(typeof PRICE_UNITS!=="undefined"&&PRICE_UNITS[unit])?PRICE_UNITS[unit].name:unit;
+  if(min===max)return min+" "+u;
+  return min+"~"+max+" "+u;
+}
+
+function rollPrice(min,max){return min+Math.floor(Math.random()*(max-min+1));}
+
+function walletDisplay(){
+  const w=getWallet();
+  const parts=[];
+  if(w.ling>0)parts.push(w.ling+" 灵晶");
+  if(w.ji>0)parts.push(w.ji+" 极品");
+  if(w.shang>0)parts.push(w.shang+" 上品");
+  if(w.zhong>0)parts.push(w.zhong+" 中品");
+  if(w.xia>0)parts.push(w.xia+" 下品");
+  if(w.wen>0)parts.push(w.wen+" 文");
+  if(parts.length===0)return "空";
+  return parts.join(" · ");
+}
+
+/* ========== 商店 ========== */
+
+let shopState={type:"",filter:"全部"};
+
+function openShop(type){
+  shopState.type=type;
+  shopState.filter="全部";
+  renderShop();
+}
+
+function renderShop(){
+  const type=shopState.type;
+  let shop=null;
+  if(type==="herb"&&typeof SHOP_HERB!=="undefined")shop=SHOP_HERB;
+  else if(type==="smith"&&typeof SHOP_SMITH!=="undefined")shop=SHOP_SMITH;
+  else if(type==="treasure"&&typeof SHOP_TREASURE!=="undefined")shop=SHOP_TREASURE;
+  else if(type==="black"&&typeof SHOP_BLACK!=="undefined")shop=SHOP_BLACK;
+  else if(type==="toys"&&typeof SHOP_TOYS!=="undefined")shop=SHOP_TOYS;
+  if(!shop){showToast('商店不存在或数据未加载','error');return;}
+
+  if(type==="black"&&S.blackMarket.stock.length===0&&typeof refreshBlackStock==="function"){
+    refreshBlackStock();
+  }
+
+  const goods=type==="black"?S.blackMarket.stock:shop.goods;
+  const cats=["全部",...new Set(goods.map(g=>g.cat))];
+  const filtered=shopState.filter==="全部"?goods:goods.filter(g=>g.cat===shopState.filter);
+
+  let html=`<div class="space-y-3">`;
+  html+=`<div class="p-3 rounded-xl bg-zinc-950/70 border border-zinc-800/70">`;
+  html+=`<div class="text-[11px] text-zinc-500 mb-1">${shop.desc}</div>`;
+  html+=`<div class="flex justify-between text-[11px] font-mono">`;
+  html+=`<span class="text-zinc-400">持有</span>`;
+  html+=`<span class="text-amber-300">${walletDisplay()}</span>`;
+  html+=`</div>`;
+  if(type==="toys"&&typeof toysFavorTier==="function"){
+    html+=`<div class="flex justify-between text-[11px] font-mono mt-1">`;
+    html+=`<span class="text-zinc-400">好感</span>`;
+    html+=`<span class="text-violet-300">${(S.toys.favor||0)} / 100　${toysFavorTier().name}　${Math.round(toysFavorTier().discount*100)}%</span>`;
+    html+=`</div>`;
+  }
+  html+=`</div>`;
+
+  html+=`<div class="flex flex-wrap gap-1.5">`;
+  cats.forEach(c=>{
+    const on=c===shopState.filter;
+    html+=`<button onclick="setShopFilter('${c}')" class="px-2.5 py-1 rounded-lg text-[10px] border transition ${on?'bg-violet-500/20 border-violet-500/50 text-violet-200':'bg-zinc-900 border-zinc-800 text-zinc-400 hover:border-violet-500/40'}">${c}</button>`;
+  });
+  html+=`</div>`;
+
+  html+=`<div class="space-y-1.5">`;
+  filtered.forEach(g=>{
+    const realIdx=goods.indexOf(g);
+    let priceMin=g.price[0],priceMax=g.price[1];
+    if(type==="black"&&typeof SHOP_BLACK!=="undefined"){
+      priceMin=Math.floor(priceMin*SHOP_BLACK.discount);
+      priceMax=Math.floor(priceMax*SHOP_BLACK.discount);
+    }
+    if(type==="toys"&&typeof toysPrice==="function"){
+      priceMin=toysPrice(g);
+      priceMax=priceMin;
+    }
+    html+=`<div class="shop-item">
+      <div class="flex-1 min-w-0">
+        <div class="text-zinc-200 truncate">${g.name}</div>
+        <div class="text-[10px] text-zinc-500 mt-0.5">${g.cat}</div>
+      </div>
+      <div class="text-right shrink-0">
+        <div class="text-amber-300 font-mono text-[11px]">${priceText(priceMin,priceMax,g.unit)}</div>
+        <button onclick="buyItem(${realIdx})" class="mt-1 px-2.5 py-1 rounded-lg bg-violet-600/20 hover:bg-violet-600/30 border border-violet-500/40 text-[10px] text-violet-200 transition">购买</button>
+      </div>
+    </div>`;
+  });
+  html+=`</div></div>`;
+
+  openModal(shop.name,html);
+}
+
+function setShopFilter(c){shopState.filter=c;renderShop();}
+
+function buyItem(idx){
+  const type=shopState.type;
+  let shop=null;
+  if(type==="herb"&&typeof SHOP_HERB!=="undefined")shop=SHOP_HERB;
+  else if(type==="smith"&&typeof SHOP_SMITH!=="undefined")shop=SHOP_SMITH;
+  else if(type==="treasure"&&typeof SHOP_TREASURE!=="undefined")shop=SHOP_TREASURE;
+  else if(type==="black"&&typeof SHOP_BLACK!=="undefined")shop=SHOP_BLACK;
+  else if(type==="toys"&&typeof SHOP_TOYS!=="undefined")shop=SHOP_TOYS;
+  if(!shop)return;
+
+  const goods=type==="black"?S.blackMarket.stock:shop.goods;
+  const g=goods[idx];
+  if(!g){showToast('货品不存在','error');return;}
+
+  let priceMin=g.price[0],priceMax=g.price[1];
+  if(type==="black"&&typeof SHOP_BLACK!=="undefined"){
+    priceMin=Math.floor(priceMin*SHOP_BLACK.discount);
+    priceMax=Math.floor(priceMax*SHOP_BLACK.discount);
+  }
+  if(type==="toys"&&typeof toysPrice==="function"){
+    priceMin=toysPrice(g);
+    priceMax=priceMin;
+  }
+  const price=rollPrice(priceMin,priceMax);
+  const costWen=toWen(price,g.unit);
+
+  if(walletTotalWen()<costWen){
+    showToast('钱不够：需 '+priceText(priceMin,priceMax,g.unit),'warning');
+    return;
+  }
+  if(!payWen(costWen)){showToast('支付失败','error');return;}
+
+  const key=g.name;
+  S.inventory[key]=(S.inventory[key]||0)+1;
+
+  if(type==="black"){S.blackMarket.stock.splice(idx,1);}
+
+  if(type==="toys"){
+    if(!S.toys)S.toys={favor:0,credit:0,innerRoom:false,purchases:0};
+    S.toys.purchases=(S.toys.purchases||0)+1;
+    const gain=price>=50?5:2;
+    S.toys.favor=Math.min(100,(S.toys.favor||0)+gain);
+  }
+
+  advance(0.25);
+  showToast('已购入 '+g.name+'，花费 '+price+" "+(typeof PRICE_UNITS!=="undefined"&&PRICE_UNITS[g.unit]?PRICE_UNITS[g.unit].name:g.unit),'success');
+  renderShop();
+  renderAll();
+}
+
+function doSellPlant(){
+  const plants=S.plants.filter(p=>!p.main);
+  if(plants.length===0){
+    openModal("卖灵植",`<div class="text-center py-8 text-zinc-500 text-xs">没有可卖的分株。本命灵植不可卖。</div>`);
+    return;
+  }
+  let html=`<div class="text-[11px] text-zinc-500 mb-2">按品阶与年份估价，回购价约为零售价三成五。</div><div class="space-y-1.5">`;
+  plants.forEach(p=>{
+    const tier=tierOf(p.year);
+    const basePrice=estimatePlantPrice(tier,p.year);
+    const buyPrice=Math.floor(basePrice*0.35);
+    html+=`<div class="shop-item">
+      <div class="flex-1 min-w-0">
+        <div class="text-zinc-200 truncate">${p.name}</div>
+        <div class="text-[10px] text-zinc-500 mt-0.5">${tier} · ${p.year}年</div>
+      </div>
+      <div class="text-right shrink-0">
+        <div class="text-emerald-300 font-mono text-[11px]">${buyPrice} 下品</div>
+        <button onclick="sellPlant('${p.id}')" class="mt-1 px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-[10px] text-emerald-200 transition">卖出</button>
+      </div>
+    </div>`;
+  });
+  html+=`</div>`;
+  openModal("卖灵植",html);
+}
+
+function estimatePlantPrice(tier,year){
+  const base={"凡植":10,"一品":50,"二品":200,"三品":800,"四品":3000,"五品":15000,"六品":80000,"七品":400000,"八品":2000000,"九品":20000000,"仙品":200000000};
+  const b=base[tier]||10;
+  const yearBonus=Math.min(2,year/1000);
+  return Math.floor(b*(1+yearBonus));
+}
+
+function sellPlant(id){
+  const idx=S.plants.findIndex(p=>p.id===id);
+  if(idx<0)return;
+  const p=S.plants[idx];
+  if(p.main){showToast('本命灵植不可卖','warning');return;}
+  const tier=tierOf(p.year);
+  const basePrice=estimatePlantPrice(tier,p.year);
+  const buyPrice=Math.floor(basePrice*0.35);
+  S.plants.splice(idx,1);
+  earnWen(toWen(buyPrice,"xia"));
+  advance(0.25);
+  showToast('已卖出 '+p.name+'，得 '+buyPrice+' 下品','success');
+  doSellPlant();
+  renderAll();
+}
+
+function doSellEquip(){
+  if(S.equip.length===0){
+    openModal("卖灵器",`<div class="text-center py-8 text-zinc-500 text-xs">没有可卖的灵器。</div>`);
+    return;
+  }
+  let html=`<div class="text-[11px] text-zinc-500 mb-2">按阶位与品级估价，回购价约为零售价四成。</div><div class="space-y-1.5">`;
+  S.equip.forEach((e,idx)=>{
+    const tierInfo=(typeof EQUIP_TIERS!=="undefined")?EQUIP_TIERS.find(t=>t.key===e.tier):null;
+    const basePrice=(e.price[0]+e.price[1])/2;
+    const buyPrice=Math.floor(basePrice*0.4);
+    html+=`<div class="shop-item">
+      <div class="flex-1 min-w-0">
+        <div class="text-zinc-200 truncate">${e.name}</div>
+        <div class="text-[10px] text-zinc-500 mt-0.5">${tierInfo?tierInfo.name:"—"} · ${e.grade} · ${e.type}</div>
+      </div>
+      <div class="text-right shrink-0">
+        <div class="text-emerald-300 font-mono text-[11px]">${buyPrice} ${(typeof PRICE_UNITS!=="undefined"&&PRICE_UNITS[e.unit])?PRICE_UNITS[e.unit].name:e.unit}</div>
+        <button onclick="sellEquip(${idx})" class="mt-1 px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-[10px] text-emerald-200 transition">卖出</button>
+      </div>
+    </div>`;
+  });
+  html+=`</div>`;
+  openModal("卖灵器",html);
+}
+
+function sellEquip(idx){
+  const e=S.equip[idx];
+  if(!e)return;
+  const basePrice=(e.price[0]+e.price[1])/2;
+  const buyPrice=Math.floor(basePrice*0.4);
+  S.equip.splice(idx,1);
+  earnWen(toWen(buyPrice,e.unit));
+  advance(0.25);
+  showToast('已卖出 '+e.name+'，得 '+buyPrice+' '+(typeof PRICE_UNITS!=="undefined"&&PRICE_UNITS[e.unit]?PRICE_UNITS[e.unit].name:e.unit),'success');
+  doSellEquip();
+  renderAll();
+}
+
+function refreshBlackStock(){
+  if(typeof SHOP_BLACK==="undefined")return;
+  const pool=SHOP_BLACK.goods;
+  const count=5+Math.floor(Math.random()*4);
+  const shuffled=[...pool].sort(()=>Math.random()-0.5);
+  S.blackMarket.stock=shuffled.slice(0,count).map(g=>({...g}));
+  S.blackMarket.lastRefresh=S.totalMin;
+}
+
+function doBlackRefresh(){
+  const cooldown=60*24;
+  const elapsed=S.totalMin-(S.blackMarket.lastRefresh||0);
+  if(elapsed<cooldown){
+    const remain=Math.ceil((cooldown-elapsed)/60);
+    showToast('货还没换，约 '+remain+' 小时后再来','warning');
+    return;
+  }
+  refreshBlackStock();
+  advance(0.5);
+  showToast('黑市换了新货','success');
+  openShop("black");
+}
+
+function doStallOpen(){
+  if(S.stall.active){showToast('摊子已经摆着了','warning');return;}
+  const sellable=Object.keys(S.inventory).filter(k=>S.inventory[k]>0);
+  if(sellable.length===0){showToast('没有可卖的货','warning');return;}
+  S.stall.active=true;
+  advance(4);
+
+  let total=0;
+  const detail=[];
+  sellable.forEach(name=>{
+    const qty=S.inventory[name];
+    const sold=Math.floor(qty*(0.4+Math.random()*0.5));
+    if(sold<=0)return;
+    const price=estimateItemPrice(name);
+    const money=price*sold;
+    total+=money;
+    S.inventory[name]-=sold;
+    if(S.inventory[name]<=0)delete S.inventory[name];
+    detail.push(name+"　"+sold+" 件 × "+price+" 文 = "+money+" 文");
+  });
+
+  const tradeLv=skillOf("trade").lv;
+  const fee=Math.round(total*Math.max(0.02,0.05-(tradeLv-1)*0.005));
+  const net=total-fee;
+  earnWen(net);
+  S.stall.active=false;
+  S.stall.sold=total;
+  S.stall.income=net;
+  skillGain("trade",12);
+
+  const lines=["摆摊结算","成交 "+total+" 文","抽成 "+fee+" 文","实收 "+net+" 文"];
+  detail.forEach(l=>lines.push(l));
+  showPage("<p>日头偏西，摊子上的货少了一半。墨团把铜钱一枚枚数进布袋。</p>",lines);
+  showToast('摆摊实收 '+net+' 文','success');
+  renderAll();
+}
+
+function estimateItemPrice(name){
+  if(typeof PRICE_PLANTS!=="undefined"){
+    for(const tierKey in PRICE_PLANTS){
+      const found=PRICE_PLANTS[tierKey].find(g=>name.indexOf(g.name.split("（")[0])>=0);
+      if(found){const avg=(found.min+found.max)/2;return toWen(avg,found.unit);}
+    }
+  }
+  if(typeof PRICE_PILLS!=="undefined"){
+    for(const tierKey in PRICE_PILLS){
+      const found=PRICE_PILLS[tierKey].find(g=>name.indexOf(g.name)>=0);
+      if(found){const avg=(found.min+found.max)/2;return toWen(avg,found.unit);}
+    }
+  }
+  return 50;
+}
+
+function doStallPanel(){
+  const sellable=Object.keys(S.inventory).filter(k=>S.inventory[k]>0);
+  if(sellable.length===0){
+    openModal("摊位状态",`<div class="text-center py-8 text-zinc-500 text-xs">背包里没有可卖的货。</div>`);
+    return;
+  }
+  let html=`<div class="text-[11px] text-zinc-500 mb-2">摆摊抽成 5%，商谈技能每级降 0.5%。</div><div class="space-y-1.5">`;
+  sellable.forEach(name=>{
+    const price=estimateItemPrice(name);
+    html+=`<div class="shop-item">
+      <div class="flex-1 min-w-0">
+        <div class="text-zinc-200 truncate">${name}</div>
+        <div class="text-[10px] text-zinc-500 mt-0.5">持有 ${S.inventory[name]} 件</div>
+      </div>
+      <div class="text-amber-300 font-mono text-[11px] shrink-0">${price} 文</div>
+    </div>`;
+  });
+  html+=`</div>`;
+  openModal("摊位状态",html);
+}
+
+/* ========== 青楼 ========== */
+
+function brothelRank(){
+  if(typeof BROTHEL==="undefined")return {name:"末等",min:100,max:200,cut:0.4};
+  return BROTHEL.ranks[S.brothel.rank]||BROTHEL.ranks[0];
+}
+
+function doBrothelJade(){
+  if(!S.brothel.jade){
+    openModal("玉牌",`<div class="text-center py-8 text-zinc-500 text-xs">还没有登记，没有玉牌。</div>`);
+    return;
+  }
+  const r=brothelRank();
+  const nextIdx=S.brothel.rank+1;
+  const nextNeed=(typeof BROTHEL!=="undefined")?(BROTHEL.upgradeNeed[S.brothel.rank]||0):0;
+  const rows=[
+    ["品阶",r.name],["单次所得",r.min+"~"+r.max+" 灵石"],["抽成",Math.round(r.cut*100)+"%"],
+    ["累计所得",S.brothel.earn+" 灵石"],
+    ["距下一阶",(typeof BROTHEL!=="undefined"&&nextIdx<BROTHEL.ranks.length)?(nextNeed-S.brothel.earn)+" 灵石":"已至绝品"],
+    ["推辞次数",S.brothel.decline+" / "+((typeof BROTHEL!=="undefined")?BROTHEL.declineLimit:5)],
+    ["失约次数",S.brothel.miss+" / "+((typeof BROTHEL!=="undefined")?BROTHEL.missLimit:3)],
+    ["名额",(typeof BROTHEL!=="undefined")?(BROTHEL.quota[r.name]||0):0]
+  ];
+  openModal("玉牌",rows.map(x=>`<div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70"><span class="text-zinc-500">${x[0]}</span><span class="text-zinc-100">${x[1]}</span></div>`).join(''));
+}
+
+function doBrothelWork(){
+  if(!S.brothel.jade){showToast('还没有登记，先去登记','warning');return;}
+  if(isJadeSuspended()){
+    const remain=Math.ceil((S.brothel.suspendedUntil-S.totalMin)/1440);
+    showToast('玉牌暂停中，还需 '+remain+' 日','warning');
+    return;
+  }
+  if(typeof BROTHEL==="undefined"){showToast('青楼数据未加载','error');return;}
+  const r=brothelRank();
+  const guestNames=["一个穿灰袍的中年人","一个带斗笠的年轻人","一个手上戴玉扳指的商人","一个不说话的女修","一个身上有酒气的修士","一个自称是散修的老头"];
+  const guest=guestNames[Math.floor(Math.random()*guestNames.length)];
+  const service=BROTHEL.services[Math.floor(Math.random()*BROTHEL.services.length)];
+  const hours=1+Math.floor(Math.random()*4);
+  const pay=rollPrice(r.min,r.max);
+  const cut=Math.round(pay*r.cut);
+  const net=pay-cut;
+
+  let html=`<div class="space-y-2">`;
+  html+=`<div class="p-3 rounded-xl bg-violet-500/10 border border-violet-500/30 text-[11px] text-zinc-300 leading-relaxed">玉牌传讯，四项写明。接与不接，自己定。</div>`;
+  html+=`<div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70"><span class="text-zinc-500">客之身份</span><span class="text-zinc-100">${guest}</span></div>`;
+  html+=`<div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70"><span class="text-zinc-500">事之内容</span><span class="text-zinc-100">${service}</span></div>`;
+  html+=`<div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70"><span class="text-zinc-500">时之长短</span><span class="text-zinc-100">${hours} 个时辰</span></div>`;
+  html+=`<div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70"><span class="text-zinc-500">酬之数额</span><span class="text-zinc-100">${pay} 灵石（抽成 ${cut}，实得 ${net}）</span></div>`;
+  html+=`<div class="flex gap-2 pt-2">`;
+  html+=`<button onclick="brothelAccept(${pay},${cut},${hours},'${service}')" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white text-xs font-semibold">接下</button>`;
+  html+=`<button onclick="brothelDecline()" class="flex-1 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-400 text-xs">推辞</button>`;
+  html+=`</div></div>`;
+  openModal("玉牌传讯",html);
+}
+
+function brothelAccept(pay,cut,hours,service){
+  closeModal();
+  const net=pay-cut;
+  S.brothel.earn+=pay;
+  S.stone=(S.stone||0)+net;
+  advance(hours);
+  skillGain("trade",8);
+
+  const fault=rollFaultAfterWork();
+
+  let upMsg="";
+  if(typeof BROTHEL!=="undefined"){
+    const nextNeed=BROTHEL.upgradeNeed[S.brothel.rank];
+    if(nextNeed!==undefined&&S.brothel.earn>=nextNeed&&S.brothel.rank<BROTHEL.ranks.length-1){
+      S.brothel.rank++;
+      upMsg="★ 升阶至 "+BROTHEL.ranks[S.brothel.rank].name;
+    }
+  }
+
+  const sys=["接客完成","事由　"+service,"时长　"+hours+" 个时辰","所得　"+pay+" 灵石","抽成　"+cut+" 灵石","实得　"+net+" 灵石","累计所得　"+S.brothel.earn+" 灵石"];
+  if(fault)sys.push("过失　"+fault);
+  if(upMsg)sys.push(upMsg);
+  showPage("<p>{名}从楼里出来，天已经黑透了。玉牌在袖子里贴着腕子，凉的。</p>",sys);
+  showToast('接客完成，实得 '+net+' 灵石','success');
+  renderAll();
+}
+
+function brothelDecline(){
+  closeModal();
+  S.brothel.decline++;
+  advance(0.25);
+  if(checkDeclineLimit()){renderAll();return;}
+  showToast('已推辞，记一次（'+S.brothel.decline+'/'+((typeof BROTHEL!=="undefined")?BROTHEL.declineLimit:5)+'）','info');
+  renderAll();
+}
+
+function doBrothelQuit(){
+  if(!S.brothel.jade){showToast('还没有登记','warning');return;}
+  const html=`<div class="space-y-2">
+    <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-[11px] text-rose-200 leading-relaxed">销记后累计所得与品阶一并作废，不得带走，不得折抵。玉牌须交回。</div>
+    <div class="flex gap-2 pt-2">
+      <button onclick="brothelConfirmQuit()" class="flex-1 py-2.5 rounded-xl bg-rose-600/20 border border-rose-500/40 text-rose-200 text-xs font-semibold">确认销记</button>
+      <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-400 text-xs">取消</button>
+    </div>
+  </div>`;
+  openModal("销记",html);
+}
+
+function brothelConfirmQuit(){
+  S.brothel.jade=false;
+  S.brothel.rank=0;
+  S.brothel.earn=0;
+  S.brothel.decline=0;
+  S.brothel.miss=0;
+  S.brothel.faults=[];
+  closeModal();
+  advance(0.5);
+  showToast('已销记，玉牌交回','info');
+  renderAll();
+}
+
+const FAULT_TYPES=[
+  {key:"kick",name:"逐客",desc:"把客人赶出门"},
+  {key:"rude",name:"失仪",desc:"言行失当，冲撞客人"},
+  {key:"secret",name:"私通",desc:"与客人私下往来，绕过楼中"},
+  {key:"gift",name:"私收重礼",desc:"私下收受贵重礼物不登记"},
+  {key:"leak",name:"泄露楼中事",desc:"把楼中事说给外人"},
+  {key:"sneak",name:"私自出楼",desc:"未报备就离开楼中"},
+  {key:"miss",name:"失约",desc:"接了单又不去"}
+];
+
+function recordFault(type){
+  if(!S.brothel.faults)S.brothel.faults=[];
+  const f=FAULT_TYPES.find(x=>x.key===type)||{key:type,name:type};
+  S.brothel.faults.push({type:f.key,name:f.name,time:S.totalMin});
+  if(S.brothel.faults.length>20)S.brothel.faults.shift();
+  showToast('记一次过失：'+f.name,'warning');
+}
+
+function rollFaultAfterWork(){
+  const roll=Math.random();
+  if(roll<0.05){recordFault("rude");return "失仪";}
+  if(roll<0.08){recordFault("gift");return "私收重礼";}
+  if(roll<0.10){recordFault("sneak");return "私自出楼";}
+  return null;
+}
+
+function checkDeclineLimit(){
+  const limit=(typeof BROTHEL!=="undefined")?BROTHEL.declineLimit:5;
+  if(S.brothel.decline>=limit){
+    S.brothel.suspendedUntil=S.totalMin+30*1440;
+    S.brothel.decline=0;
+    showToast('推辞已满五次，玉牌暂停三十日','warning');
+    return true;
+  }
+  return false;
+}
+
+function isJadeSuspended(){
+  if(!S.brothel.suspendedUntil)return false;
+  if(S.totalMin<S.brothel.suspendedUntil)return true;
+  S.brothel.suspendedUntil=0;
+  return false;
+}
+
+function hasFaultIn180Days(){
+  if(!S.brothel.faults||S.brothel.faults.length===0)return false;
+  const limit=S.totalMin-180*1440;
+  return S.brothel.faults.some(f=>f.time>=limit);
+}
+
+function doBrothelExam(){
+  if(!S.brothel.jade){showToast('还没有登记','warning');return;}
+  if(typeof BROTHEL==="undefined"){showToast('青楼数据未加载','error');return;}
+  const r=brothelRank();
+  const nextIdx=S.brothel.rank+1;
+  if(nextIdx>=BROTHEL.ranks.length){showToast('已至绝品，无需再考','warning');return;}
+  const nextNeed=BROTHEL.upgradeNeed[S.brothel.rank];
+  if(S.brothel.earn<nextNeed){showToast('累计所得不足：需 '+nextNeed+'，现有 '+S.brothel.earn,'warning');return;}
+  if(hasFaultIn180Days()){showToast('一百八十日内有过失，须延后九十日再评','warning');return;}
+
+  const skills=["琴","棋","书","画","歌舞","言谈"];
+  const results=[];
+  let passCount=0;
+  skills.forEach(s=>{
+    let votes=0;
+    for(let i=0;i<5;i++){if(Math.random()<0.6)votes++;}
+    const pass=votes>=3;
+    if(pass)passCount++;
+    results.push({skill:s,votes:votes,pass:pass});
+  });
+
+  advance(2);
+
+  let html=`<div class="space-y-2">`;
+  html+=`<div class="p-3 rounded-xl bg-violet-500/10 border border-violet-500/30 text-[11px] text-zinc-300 leading-relaxed">掌事一人、教习一人、熟客三人共五人评定。每项五人中须三人认可。</div>`;
+  results.forEach(r=>{
+    html+=`<div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70"><span class="text-zinc-500">${r.skill}</span><span class="${r.pass?'text-emerald-300':'text-rose-300'}">${r.votes} / 5 ${r.pass?'通过':'未过'}</span></div>`;
+  });
+  html+=`<div class="p-3 rounded-xl ${passCount>=6?'bg-emerald-500/10 border border-emerald-500/30':'bg-rose-500/10 border border-rose-500/30'} text-[11px] text-center">`;
+  html+=passCount>=6?'六项全过，可升阶':'未过半数，须候下月复评';
+  html+=`</div></div>`;
+
+  if(passCount>=6){
+    S.brothel.rank++;
+    html+=`<div class="mt-2 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-200 text-center">★ 升阶至 ${BROTHEL.ranks[S.brothel.rank].name}</div>`;
+    showToast('考核通过，升阶至 '+BROTHEL.ranks[S.brothel.rank].name,'success');
+  }else{
+    recordFault("技艺复评不过");
+    showToast('考核未过，记一次过失','warning');
+  }
+
+  openModal("技艺考核",html);
+  renderAll();
+}
+
+function doBrothelFaults(){
+  if(!S.brothel.jade){showToast('还没有登记','warning');return;}
+  const faults=S.brothel.faults||[];
+  if(faults.length===0){
+    openModal("清白记录",`<div class="text-center py-8 text-zinc-500 text-xs">一百八十日内无过失。</div>`);
+    return;
+  }
+  let html=`<div class="space-y-1.5">`;
+  faults.slice().reverse().forEach(f=>{
+    const days=Math.floor((S.totalMin-f.time)/1440);
+    const inWindow=days<=180;
+    const typeInfo=FAULT_TYPES.find(x=>x.key===f.type);
+    html+=`<div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70">
+      <div><div class="text-zinc-300">${f.name||f.type}</div>${typeInfo?`<div class="text-[10px] text-zinc-500 mt-0.5">${typeInfo.desc}</div>`:''}</div>
+      <span class="${inWindow?'text-rose-300':'text-zinc-500'} shrink-0">${days} 日前</span>
+    </div>`;
+  });
+  html+=`</div>`;
+  openModal("清白记录",html);
+}
+
+/* ========== 炼丹 ========== */
+
+const SEAL_TYPES=[
+  {key:"ju",name:"聚灵纹",desc:"主属性强度 +5~15，交合时肚子更饱胀"},
+  {key:"ping",name:"平衡纹",desc:"冲突度 -10~30，交合感觉正常"},
+  {key:"zhuan",name:"转化纹",desc:"辅属性转主属性"},
+  {key:"feng",name:"封禁纹",desc:"封印冲突属性，降复杂度"},
+  {key:"yin",name:"引劫纹",desc:"引雷淬丹，雷属性 +20，交合时有雷电酥麻感"}
+];
+
+function rollSealType(purity,tierKey){
+  if(purity<60)return null;
+  if(purity<80&&Math.random()>0.4)return null;
+  const roll=Math.random();
+  let idx=0;
+  if(roll<0.35)idx=0;
+  else if(roll<0.6)idx=1;
+  else if(roll<0.8)idx=2;
+  else if(roll<0.95)idx=3;
+  else idx=4;
+  return SEAL_TYPES[idx];
+}
+
+function checkMaterials(recipe){
+  const need=[];
+  const mainName=recipe.main.split("（")[0].trim();
+  const auxStr=recipe.aux||"";
+  const auxList=auxStr.split("、").map(s=>s.trim()).filter(Boolean);
+
+  const hasMain=Object.keys(S.inventory).some(k=>k.indexOf(mainName)>=0&&S.inventory[k]>0);
+  if(!hasMain)need.push(mainName);
+
+  auxList.forEach(a=>{
+    const aName=a.split("（")[0].trim();
+    const has=Object.keys(S.inventory).some(k=>k.indexOf(aName)>=0&&S.inventory[k]>0);
+    if(!has)need.push(aName);
+  });
+
+  return need;
+}
+
+function consumeMaterials(recipe){
+  const mainName=recipe.main.split("（")[0].trim();
+  const auxStr=recipe.aux||"";
+  const auxList=auxStr.split("、").map(s=>s.trim()).filter(Boolean);
+  const all=[mainName,...auxList.map(a=>a.split("（")[0].trim())];
+
+  all.forEach(n=>{
+    const key=Object.keys(S.inventory).find(k=>k.indexOf(n)>=0&&S.inventory[k]>0);
+    if(key){
+      S.inventory[key]--;
+      if(S.inventory[key]<=0)delete S.inventory[key];
+    }
+  });
+}
+
+function doAlchemy(){
+  if(S.loc!=="store"&&S.loc!=="dan"){showToast('开炉须在储物工坊或丹堂','warning');return;}
+  if(typeof FIRE_TIERS==="undefined"||typeof PILLS==="undefined"||typeof PILL_TIER_INFO==="undefined"){
+    showToast('炼丹数据未加载','error');
+    return;
+  }
+  const fire=FIRE_TIERS[S.fire.stageIdx];
+  const canTier=fire.pillTier;
+
+  let html=`<div class="space-y-3">`;
+  html+=`<div class="p-3 rounded-xl bg-zinc-950/70 border border-zinc-800/70 text-[11px]">`;
+  html+=`<div class="flex justify-between"><span class="text-zinc-500">火种</span><span class="text-amber-300">${fire.name} · ${S.fire.marks} 纹</span></div>`;
+  html+=`<div class="flex justify-between mt-1"><span class="text-zinc-500">可承品阶</span><span class="text-zinc-200">${canTier}</span></div>`;
+  html+=`<div class="flex justify-between mt-1"><span class="text-zinc-500">火候修正</span><span class="text-zinc-200">${fire.fireMod>=0?"+":""}${fire.fireMod}%</span></div>`;
+  html+=`<div class="flex justify-between mt-1"><span class="text-zinc-500">炸炉修正</span><span class="text-zinc-200">${fire.boomMod>=0?"+":""}${fire.boomMod}%</span></div>`;
+  html+=`</div>`;
+  html+=`<div class="text-[11px] text-zinc-500">选一个丹方，材料齐了才能开炉。</div>`;
+  html+=`<div class="space-y-1.5 max-h-[400px] overflow-y-auto">`;
+
+  PILLS.forEach((p,idx)=>{
+    const tierInfo=PILL_TIER_INFO.find(t=>t.key===p.tier);
+    const need=checkMaterials(p);
+    const ready=need.length===0;
+    html+=`<div class="shop-item ${ready?'':'opacity-60'}">
+      <div class="flex-1 min-w-0">
+        <div class="text-zinc-200 truncate">${p.name}</div>
+        <div class="text-[10px] text-zinc-500 mt-0.5">${tierInfo?tierInfo.name:"—"}</div>
+        ${ready?`<div class="text-[10px] text-emerald-400 mt-0.5">材料齐</div>`:`<div class="text-[10px] text-rose-400 mt-0.5">缺：${need.slice(0,3).join("、")}${need.length>3?"…":""}</div>`}
+      </div>
+      <button onclick="startAlchemy(${idx})" class="shrink-0 px-2.5 py-1 rounded-lg ${ready?'bg-violet-600/20 hover:bg-violet-600/30 border border-violet-500/40 text-violet-200':'bg-zinc-900 border border-zinc-800 text-zinc-600 cursor-not-allowed'} text-[10px] transition" ${ready?'':'disabled'}>开炉</button>
+    </div>`;
+  });
+  html+=`</div></div>`;
+  openModal("炼丹 · 开炉",html);
+}
+
+function startAlchemy(idx){
+  const recipe=PILLS[idx];
+  if(!recipe)return;
+  const need=checkMaterials(recipe);
+  if(need.length>0){showToast('材料不齐：缺 '+need.join("、"),'warning');return;}
+
+  const tierInfo=PILL_TIER_INFO.find(t=>t.key===recipe.tier);
+  const fire=FIRE_TIERS[S.fire.stageIdx];
+
+  let boomRate=10-fire.boomMod;
+  if(boomRate<0)boomRate=0;
+  const boomRoll=Math.random()*100;
+
+  consumeMaterials(recipe);
+  advance(3);
+
+  if(boomRoll<boomRate){
+    showPage("<p>炉底的火猛地一窜，丹气散了。</p><p>炉壁裂了一道缝，里面只剩一层黑灰。</p>",["炸炉","材料已耗","未成丹"]);
+    showToast('炸炉了','error');
+    closeModal();
+    renderAll();
+    return;
+  }
+
+  const purityBase=50+Math.floor(Math.random()*40);
+  const purity=Math.min(100,purityBase+fire.fireMod);
+  const freeBase=tierInfo?tierInfo.freeBase:20;
+  const free=freeBase+Math.floor(Math.random()*10);
+  const sealType=rollSealType(purity,recipe.tier);
+
+  const newPill={
+    id:"D"+(S.pills.length+1),
+    name:recipe.name,
+    tierKey:recipe.tier,
+    exp:0,
+    purity:purity,
+    free:free,
+    seal:purity>=80,
+    sealType:sealType,
+    pos:"store",
+    danling:null
+  };
+  S.pills.push(newPill);
+  skillGain("alchemy",20);
+
+  const sys=["开炉成功","丹名　"+recipe.name,"品阶　"+(tierInfo?tierInfo.name:"—"),"纯度　"+purity+"%","自由度　"+free,"丹纹　"+(newPill.seal?"封圆":"未成")+(sealType?"（"+sealType.name+"）":""),"耗时　3 小时"];
+  showPage("<p>炉盖掀开，一股药气冲上来。丹丸落在玉盘里，滚了两圈才停。</p>",sys);
+  showToast('成丹：'+recipe.name+'，纯度 '+purity+'%','success');
+  closeModal();
+  renderAll();
+}
+
+const REFINE_METHODS=[
+  {key:"repeat",name:"反复炼提",desc:"纯度 +10~20%，经验 -10%，耗时 ×2",cost:"灵点 100",time:6},
+  {key:"guide",name:"药引导提",desc:"纯度 +15%，需特定药引",cost:"药引 1 件",time:3},
+  {key:"seal",name:"丹纹聚纯",desc:"纯度 +10~25%，需丹纹师",cost:"贡献点 50",time:4},
+  {key:"danling",name:"丹灵滤杂",desc:"纯度 +5~15/年，丹灵经验消耗",cost:"丹灵经验",time:2},
+  {key:"fire",name:"异火淬炼",desc:"纯度 +20%，冲突 -10，失败率 +20%",cost:"灵点 500",time:8}
+];
+
+const REFINE_GUIDES={
+  t1:[{name:"灵露草",bonus:15},{name:"凡植甘草",bonus:10}],
+  t2:[{name:"寒烟草",bonus:15},{name:"百年赤芝",bonus:12}],
+  t3:[{name:"玄冰莲",bonus:15},{name:"赤焰花",bonus:15}],
+  t4:[{name:"地心藤",bonus:18},{name:"石髓参",bonus:18}],
+  t5:[{name:"九节灵草",bonus:20},{name:"天雷竹",bonus:20}],
+  t6:[{name:"宝光参",bonus:22},{name:"火髓莲",bonus:22}],
+  t7:[{name:"道纹茶树",bonus:25},{name:"阴阳藤",bonus:25}],
+  t8:[{name:"圣血芝",bonus:28},{name:"涅槃花",bonus:28}],
+  t9:[{name:"仙灵九叶草",bonus:30},{name:"太初莲",bonus:30}],
+  tx:[{name:"混沌神藤",bonus:35},{name:"鸿蒙道树",bonus:35}]
+};
+
+function findGuideInBag(tierKey){
+  const guides=REFINE_GUIDES[tierKey]||[];
+  for(const g of guides){
+    const key=Object.keys(S.inventory).find(k=>k.indexOf(g.name)>=0&&S.inventory[k]>0);
+    if(key)return {guide:g,key:key};
+  }
+  return null;
+}
+
+function getDanlingExp(){
+  if(!S.danling)S.danling={level:0,exp:0,name:"墨团"};
+  return S.danling.exp||0;
+}
+
+function doRefine(){
+  if(S.pills.length===0){showToast('没有丹药可提纯','warning');return;}
+  let html=`<div class="space-y-2">`;
+  html+=`<div class="text-[11px] text-zinc-500 mb-2">选一枚丹药，再选一种提纯法。</div>`;
+  html+=`<div class="space-y-1.5">`;
+  S.pills.forEach((p,idx)=>{
+    html+=`<div class="shop-item">
+      <div class="flex-1 min-w-0">
+        <div class="text-zinc-200 truncate">${p.name}</div>
+        <div class="text-[10px] text-zinc-500 mt-0.5">纯度 ${p.purity}% · 自由度 ${p.free}</div>
+      </div>
+      <button onclick="selectPillForRefine(${idx})" class="shrink-0 px-2.5 py-1 rounded-lg bg-violet-600/20 hover:bg-violet-600/30 border border-violet-500/40 text-[10px] text-violet-200 transition">选它</button>
+    </div>`;
+  });
+  html+=`</div></div>`;
+  openModal("提纯 · 选丹",html);
+}
+
+function selectPillForRefine(idx){
+  const p=S.pills[idx];
+  if(!p)return;
+  let html=`<div class="space-y-2">`;
+  html+=`<div class="p-3 rounded-xl bg-zinc-950/70 border border-zinc-800/70 text-[11px]">`;
+  html+=`<div class="flex justify-between"><span class="text-zinc-500">丹药</span><span class="text-zinc-200">${p.name}</span></div>`;
+  html+=`<div class="flex justify-between mt-1"><span class="text-zinc-500">当前纯度</span><span class="text-amber-300">${p.purity}%</span></div>`;
+  html+=`</div>`;
+  html+=`<div class="text-[11px] text-zinc-500">选一种提纯法：</div>`;
+  html+=`<div class="space-y-1.5">`;
+  REFINE_METHODS.forEach(m=>{
+    html+=`<div class="shop-item">
+      <div class="flex-1 min-w-0">
+        <div class="text-zinc-200">${m.name}</div>
+        <div class="text-[10px] text-zinc-500 mt-0.5">${m.desc}</div>
+        <div class="text-[10px] text-amber-400 mt-0.5">${m.cost} · ${m.time} 小时</div>
+      </div>
+      <button onclick="doRefinePill(${idx},'${m.key}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-violet-600/20 hover:bg-violet-600/30 border border-violet-500/40 text-[10px] text-violet-200 transition">执行</button>
+    </div>`;
+  });
+  html+=`</div></div>`;
+  openModal("提纯 · 选法",html);
+}
+
+function doRefinePill(idx,methodKey){
+  const p=S.pills[idx];
+  if(!p)return;
+  const m=REFINE_METHODS.find(x=>x.key===methodKey);
+  if(!m)return;
+
+  if(methodKey==="repeat"&&S.ling<100){showToast('灵点不足：需 100','warning');return;}
+  if(methodKey==="seal"&&S.contrib<50){showToast('贡献点不足：需 50','warning');return;}
+  if(methodKey==="fire"&&S.ling<500){showToast('灵点不足：需 500','warning');return;}
+
+  let guideInfo=null;
+  if(methodKey==="guide"){
+    guideInfo=findGuideInBag(p.tierKey);
+    if(!guideInfo){
+      const guides=REFINE_GUIDES[p.tierKey]||[];
+      const names=guides.map(g=>g.name).join("、");
+      showToast('缺药引：需 '+names,'warning');
+      return;
+    }
+  }
+
+  if(methodKey==="danling"){
+    const exp=getDanlingExp();
+    if(exp<10){showToast('丹灵经验不足：需 10，现有 '+exp,'warning');return;}
+  }
+
+  if(methodKey==="repeat")S.ling-=100;
+  if(methodKey==="seal")S.contrib-=50;
+  if(methodKey==="fire")S.ling-=500;
+  if(methodKey==="guide"&&guideInfo){
+    S.inventory[guideInfo.key]--;
+    if(S.inventory[guideInfo.key]<=0)delete S.inventory[guideInfo.key];
+  }
+  if(methodKey==="danling"){S.danling.exp-=10;}
+
+  advance(m.time);
+
+  let gain=0;
+  let fail=false;
+  if(methodKey==="repeat"){gain=10+Math.floor(Math.random()*11);p.exp=Math.max(0,p.exp-10);}
+  else if(methodKey==="guide"){gain=guideInfo?guideInfo.guide.bonus:15;}
+  else if(methodKey==="seal"){gain=10+Math.floor(Math.random()*16);}
+  else if(methodKey==="danling"){gain=5+Math.floor(Math.random()*11);}
+  else if(methodKey==="fire"){if(Math.random()<0.2){fail=true;}else{gain=20;}}
+
+  if(fail){
+    showPage("<p>异火一窜，丹丸在玉盘里滚了两圈，裂了。</p>",["提纯失败","丹药损毁","消耗已扣"]);
+    S.pills.splice(idx,1);
+    showToast('提纯失败，丹药损毁','error');
+    closeModal();
+    renderAll();
+    return;
+  }
+
+  const before=p.purity;
+  p.purity=Math.min(100,p.purity+gain);
+  const real=p.purity-before;
+
+  const sys=["提纯完成","方法　"+m.name,"丹药　"+p.name,"纯度　"+before+"% → "+p.purity+"%（+"+real+"）","耗时　"+m.time+" 小时"];
+  if(methodKey==="guide"&&guideInfo)sys.push("药引　"+guideInfo.guide.name+"（+"+guideInfo.guide.bonus+"）");
+  if(methodKey==="danling")sys.push("丹灵经验 -10，剩余 "+S.danling.exp);
+  showPage("<p>药气收拢，丹丸上的光比先前亮了一层。</p>",sys);
+  showToast('提纯完成，纯度 +'+real,'success');
+  closeModal();
+  renderAll();
+}
+</script>
+</body>
+</html>

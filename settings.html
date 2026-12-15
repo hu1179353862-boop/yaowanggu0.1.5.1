@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#09090b">
+<title>设置 · 药王谷</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+tailwind.config={darkMode:'class',theme:{extend:{
+  fontFamily:{sans:['"Noto Sans SC"','system-ui','sans-serif'],mono:['"JetBrains Mono"','monospace']}
+}}}
+</script>
+<style>
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:#09090b}
+::-webkit-scrollbar-thumb{background:#272734;border-radius:9999px}
+.glass-panel{background:rgba(22,22,30,.72);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.08)}
+.tab-btn{padding:8px 14px;border-radius:10px;font-size:12px;color:#71717a;border:1px solid transparent;cursor:pointer;transition:.15s}
+.tab-btn:hover{background:#18181b;color:#d4d4d8}
+.tab-btn.on{background:rgba(139,92,246,.12);color:#c4b5fd;border-color:rgba(139,92,246,.35)}
+.pane{display:none}
+.pane.on{display:block}
+.inp{width:100%;padding:10px 12px;border-radius:10px;background:#0b0b0f;border:1px solid #27272a;color:#e4e4e7;font-size:12px;outline:none;transition:.15s}
+.inp:focus{border-color:#8b5cf6}
+textarea.inp{font-family:"JetBrains Mono",monospace;line-height:1.6;resize:vertical}
+.btn{padding:9px 16px;border-radius:10px;font-size:12px;font-weight:500;cursor:pointer;transition:.15s;border:1px solid transparent}
+.btn-p{background:linear-gradient(90deg,#7c3aed,#6366f1);color:#fff}
+.btn-p:hover{filter:brightness(1.1)}
+.btn-g{background:#18181b;border-color:#27272a;color:#d4d4d8}
+.btn-g:hover{background:#27272a}
+.btn-d{background:rgba(244,63,94,.12);border-color:rgba(244,63,94,.4);color:#fda4af}
+.btn-d:hover{background:rgba(244,63,94,.2)}
+</style>
+</head>
+<body class="bg-[#09090b] text-zinc-100 font-sans antialiased min-h-screen">
+
+<div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+<header class="sticky top-0 z-30 border-b border-zinc-800/80 bg-[#09090b]/85 backdrop-blur-xl">
+  <div class="max-w-[1100px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <button onclick="location.href='index.html'" class="w-9 h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-white transition">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+      </button>
+      <div>
+        <h1 class="font-bold text-base text-white">设置</h1>
+        <p class="text-[11px] text-zinc-400">接口 · 世界书 · 口令</p>
+      </div>
+    </div>
+    <span id="conn-badge" class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400">未配置</span>
+  </div>
+</header>
+
+<main class="relative z-10 max-w-[1100px] mx-auto px-4 sm:px-6 py-6 pb-24">
+
+  <div class="flex flex-wrap gap-2 mb-5">
+    <button class="tab-btn on" data-pane="api" onclick="switchPane('api')">AI 接口</button>
+    <button class="tab-btn" data-pane="lore" onclick="switchPane('lore')">世界书</button>
+    <button class="tab-btn" data-pane="prompt" onclick="switchPane('prompt')">AI 口令</button>
+    <button class="tab-btn" data-pane="story" onclick="switchPane('story')">剧情文案</button>
+    <button class="tab-btn" data-pane="data" onclick="switchPane('data')">数据管理</button>
+  </div>
+
+  <div class="pane on" data-pane="api">
+    <div class="glass-panel rounded-2xl p-5 space-y-4">
+      <div class="flex items-center gap-2 pb-3 border-b border-zinc-800/80">
+        <i data-lucide="plug" class="w-4 h-4 text-violet-400"></i>
+        <span class="text-sm font-semibold">接口配置</span>
+      </div>
+
+      <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-200 leading-relaxed">
+        密钥只保存在本机浏览器，不会上传到任何服务器。共用设备请用完点「清除密钥」。
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="text-[11px] text-zinc-500">接口地址（Base URL）</label>
+        <input id="api-base" class="inp" placeholder="https://api.openai.com/v1">
+        <p class="text-[10px] text-zinc-600">填到 /v1 为止，不要带 /chat/completions</p>
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="text-[11px] text-zinc-500">密钥（API Key）</label>
+        <div class="flex gap-2">
+          <input id="api-key" type="password" class="inp" placeholder="sk-...">
+          <button onclick="toggleKey()" class="btn btn-g shrink-0">显示</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="space-y-1.5">
+          <label class="text-[11px] text-zinc-500">模型名</label>
+          <input id="api-model" class="inp" placeholder="gpt-4o-mini">
+        </div>
+        <div class="space-y-1.5">
+          <label class="text-[11px] text-zinc-500">温度（0–2）</label>
+          <input id="api-temp" type="number" step="0.1" min="0" max="2" value="0.9" class="inp">
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="text-[11px] text-zinc-500">单次最大输出 tokens</label>
+        <input id="api-maxtok" type="number" min="256" max="8192" value="2048" class="inp">
+      </div>
+
+      <div class="flex flex-wrap gap-2 pt-2">
+        <button onclick="saveApi()" class="btn btn-p">保存配置</button>
+        <button onclick="testApi()" class="btn btn-g">测试连接</button>
+        <button onclick="clearApi()" class="btn btn-d">清除密钥</button>
+      </div>
+
+      <div id="api-result" class="hidden p-3 rounded-xl bg-zinc-950/70 border border-zinc-800 text-[11px] font-mono text-zinc-400 whitespace-pre-wrap"></div>
+    </div>
+
+    <div class="glass-panel rounded-2xl p-5 mt-4 space-y-3">
+      <div class="flex items-center gap-2 pb-3 border-b border-zinc-800/80">
+        <i data-lucide="info" class="w-4 h-4 text-sky-400"></i>
+        <span class="text-sm font-semibold">常见接口地址</span>
+      </div>
+      <div class="space-y-2 text-[11px]">
+        <div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70">
+          <span class="text-zinc-500">OpenAI</span><span class="text-zinc-300 font-mono">https://api.openai.com/v1</span>
+        </div>
+        <div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70">
+          <span class="text-zinc-500">DeepSeek</span><span class="text-zinc-300 font-mono">https://api.deepseek.com/v1</span>
+        </div>
+        <div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70">
+          <span class="text-zinc-500">Moonshot</span><span class="text-zinc-300 font-mono">https://api.moonshot.cn/v1</span>
+        </div>
+        <div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70">
+          <span class="text-zinc-500">通义千问</span><span class="text-zinc-300 font-mono">https://dashscope.aliyuncs.com/compatible-mode/v1</span>
+        </div>
+        <div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70">
+          <span class="text-zinc-500">智谱 GLM</span><span class="text-zinc-300 font-mono">https://open.bigmodel.cn/api/paas/v4</span>
+        </div>
+      </div>
+      <p class="text-[10px] text-zinc-600 leading-relaxed">以上均为 OpenAI 兼容格式。若你的服务商要求别的路径，按它文档填 Base URL 即可。</p>
+    </div>
+  </div>
+
+  <div class="pane" data-pane="lore">
+    <div class="glass-panel rounded-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-zinc-800/80">
+        <div class="flex items-center gap-2">
+          <i data-lucide="book-marked" class="w-4 h-4 text-emerald-400"></i>
+          <span class="text-sm font-semibold">世界书</span>
+        </div>
+        <span id="lore-count" class="text-[11px] font-mono text-zinc-500">0 条</span>
+      </div>
+
+      <p class="text-[11px] text-zinc-500 leading-relaxed">世界书是给 AI 的设定词条。每条含关键词与内容，命中关键词时该条会被拼进请求。支持 JSON 导入导出。</p>
+
+      <div class="flex flex-wrap gap-2">
+        <button onclick="importLoreFile()" class="btn btn-p">导入 JSON</button>
+        <button onclick="exportLore()" class="btn btn-g">导出 JSON</button>
+        <button onclick="addLore()" class="btn btn-g">新增条目</button>
+        <button onclick="loadDefaultLore()" class="btn btn-g">载入内置</button>
+        <button onclick="clearLore()" class="btn btn-d">清空</button>
+      </div>
+      <input type="file" id="lore-file" accept=".json,application/json" class="hidden" onchange="handleLoreFile(event)">
+
+      <div id="lore-list" class="space-y-2.5"></div>
+    </div>
+  </div>
+
+  <div class="pane" data-pane="prompt">
+    <div class="glass-panel rounded-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-zinc-800/80">
+        <div class="flex items-center gap-2">
+          <i data-lucide="terminal" class="w-4 h-4 text-fuchsia-400"></i>
+          <span class="text-sm font-semibold">AI 口令</span>
+        </div>
+        <span id="prompt-count" class="text-[11px] font-mono text-zinc-500">0 条</span>
+      </div>
+
+      <p class="text-[11px] text-zinc-500 leading-relaxed">口令是行为约束，会拼在 system prompt 最前面。顺序按列表从上到下，越靠前优先级越高。</p>
+
+      <div class="p-3 rounded-xl bg-violet-500/10 border border-violet-500/30 text-[11px] text-violet-200 leading-relaxed">
+        占位符规则：文案里所有指向主控的称谓一律写 <b class="font-mono">{名}</b>，由 showPage 在渲染时替换成玩家设定的名字。禁止使用第二人称「你」。
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button onclick="importPromptFile()" class="btn btn-p">导入口令</button>
+        <button onclick="exportPrompt()" class="btn btn-g">导出口令</button>
+        <button onclick="addPrompt()" class="btn btn-g">新增口令</button>
+        <button onclick="loadDefaultPrompt()" class="btn btn-g">载入内置</button>
+        <button onclick="clearPrompt()" class="btn btn-d">清空</button>
+      </div>
+      <input type="file" id="prompt-file" accept=".json,.txt,application/json,text/plain" class="hidden" onchange="handlePromptFile(event)">
+
+      <div id="prompt-list" class="space-y-2.5"></div>
+    </div>
+  </div>
+
+  <div class="pane" data-pane="story">
+    <div class="glass-panel rounded-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-zinc-800/80">
+        <div class="flex items-center gap-2">
+          <i data-lucide="scroll-text" class="w-4 h-4 text-amber-400"></i>
+          <span class="text-sm font-semibold">剧情文案库</span>
+        </div>
+        <span id="story-count" class="text-[11px] font-mono text-zinc-500">0 条</span>
+      </div>
+
+      <p class="text-[11px] text-zinc-500 leading-relaxed">内置文案用于无 AI 时的兜底显示。接入 AI 后，这些文案会作为「参考风格」一起送进去，让 AI 按同样的笔法续写。文案里的 <b class="font-mono text-violet-300">{名}</b> 会在渲染时替换成主控姓名。</p>
+
+      <div class="flex flex-wrap gap-2">
+        <button onclick="exportStory()" class="btn btn-g">导出全部</button>
+        <button onclick="loadDefaultStory()" class="btn btn-g">载入内置</button>
+        <button onclick="addStory()" class="btn btn-g">新增文案</button>
+      </div>
+
+      <div id="story-list" class="space-y-2.5"></div>
+    </div>
+  </div>
+
+  <div class="pane" data-pane="data">
+    <div class="glass-panel rounded-2xl p-5 space-y-4">
+      <div class="flex items-center gap-2 pb-3 border-b border-zinc-800/80">
+        <i data-lucide="database" class="w-4 h-4 text-rose-400"></i>
+        <span class="text-sm font-semibold">数据管理</span>
+      </div>
+
+      <div class="space-y-2 text-[11px]">
+        <div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70">
+          <span class="text-zinc-500">角色档案</span><span id="d-char" class="text-zinc-300 font-mono">无</span>
+        </div>
+        <div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70">
+          <span class="text-zinc-500">存档数</span><span id="d-saves" class="text-zinc-300 font-mono">0</span>
+        </div>
+        <div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70">
+          <span class="text-zinc-500">世界书</span><span id="d-lore" class="text-zinc-300 font-mono">0 条</span>
+        </div>
+        <div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70">
+          <span class="text-zinc-500">口令</span><span id="d-prompt" class="text-zinc-300 font-mono">0 条</span>
+        </div>
+        <div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70">
+          <span class="text-zinc-500">地图结构</span><span id="d-map" class="text-zinc-300 font-mono">12 大地点 / 60 子地点</span>
+        </div>
+        <div class="flex justify-between p-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/70">
+          <span class="text-zinc-500">合欢阁器物</span><span id="d-toys" class="text-zinc-300 font-mono">26 件</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2 pt-2">
+        <button onclick="exportAll()" class="btn btn-p">导出全部数据</button>
+        <button onclick="importAllFile()" class="btn btn-g">导入全部数据</button>
+        <button onclick="wipeAll()" class="btn btn-d">清空全部数据</button>
+      </div>
+      <input type="file" id="all-file" accept=".json,application/json" class="hidden" onchange="handleAllFile(event)">
+    </div>
+  </div>
+
+</main>
+
+<script>
+const K_API="ywg_api";
+const K_LORE="ywg_lore";
+const K_PROMPT="ywg_prompt";
+const K_STORY="ywg_story";
+const K_CHAR="ywg_char";
+const K_SAVES="ywg_saves";
+
+const PANES=["api","lore","prompt","story","data"];
+
+window.addEventListener('DOMContentLoaded',()=>{
+  lucide.createIcons();
+  loadApiToForm();
+  renderLore();
+  renderPrompt();
+  renderStory();
+  renderData();
+  switchPane("api");
+});
+
+function switchPane(k){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('on',b.dataset.pane===k));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.dataset.pane===k));
+}
+
+function loadApiToForm(){
+  let cfg={};
+  try{cfg=JSON.parse(localStorage.getItem(K_API)||"{}")}catch(e){}
+  document.getElementById('api-base').value=cfg.base||"";
+  document.getElementById('api-key').value=cfg.key||"";
+  document.getElementById('api-model').value=cfg.model||"";
+  document.getElementById('api-temp').value=cfg.temp!==undefined?cfg.temp:0.9;
+  document.getElementById('api-maxtok').value=cfg.maxtok||2048;
+  updateConnBadge();
+}
+
+function saveApi(){
+  const cfg={
+    base:document.getElementById('api-base').value.trim().replace(/\/+$/,""),
+    key:document.getElementById('api-key').value.trim(),
+    model:document.getElementById('api-model').value.trim(),
+    temp:parseFloat(document.getElementById('api-temp').value)||0.9,
+    maxtok:parseInt(document.getElementById('api-maxtok').value)||2048
+  };
+  if(!cfg.base||!cfg.key||!cfg.model){
+    showToast('地址、密钥、模型名都要填','warning');
+    return;
+  }
+  localStorage.setItem(K_API,JSON.stringify(cfg));
+  updateConnBadge();
+  showToast('接口配置已保存','success');
+}
+
+function clearApi(){
+  localStorage.removeItem(K_API);
+  loadApiToForm();
+  showToast('已清除接口配置','info');
+}
+
+function toggleKey(){
+  const el=document.getElementById('api-key');
+  el.type=el.type==="password"?"text":"password";
+}
+
+function updateConnBadge(){
+  let cfg={};
+  try{cfg=JSON.parse(localStorage.getItem(K_API)||"{}")}catch(e){}
+  const b=document.getElementById('conn-badge');
+  if(cfg.key&&cfg.base&&cfg.model){
+    b.textContent="已配置 · "+cfg.model;
+    b.className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300";
+  }else{
+    b.textContent="未配置";
+    b.className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400";
+  }
+}
+
+async function testApi(){
+  let cfg={};
+  try{cfg=JSON.parse(localStorage.getItem(K_API)||"{}")}catch(e){}
+  if(!cfg.key||!cfg.base||!cfg.model){
+    showToast('先保存配置再测试','warning');
+    return;
+  }
+  const box=document.getElementById('api-result');
+  box.classList.remove('hidden');
+  box.textContent="请求中…";
+  try{
+    const res=await fetch(cfg.base+"/chat/completions",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+cfg.key},
+      body:JSON.stringify({
+        model:cfg.model,
+        messages:[{role:"user",content:"只回复两个字：连通"}],
+        max_tokens:16,
+        temperature:0
+      })
+    });
+    const txt=await res.text();
+    if(!res.ok){
+      box.textContent="HTTP "+res.status+"\n"+txt.slice(0,600);
+      showToast('连接失败：HTTP '+res.status,'error');
+      return;
+    }
+    let data={};
+    try{data=JSON.parse(txt)}catch(e){}
+    const msg=data.choices&&data.choices[0]&&data.choices[0].message?data.choices[0].message.content:"（无内容）";
+    box.textContent="HTTP "+res.status+"\n模型回复："+msg;
+    showToast('连接成功','success');
+  }catch(e){
+    box.textContent="请求异常："+e.message+"\n常见原因：跨域被拦、地址写错、网络不通。";
+    showToast('连接异常','error');
+  }
+}
+
+function readLore(){
+  try{
+    const a=JSON.parse(localStorage.getItem(K_LORE)||"[]");
+    return Array.isArray(a)?a:[];
+  }catch(e){return []}
+}
+function writeLore(a){localStorage.setItem(K_LORE,JSON.stringify(a))}
+
+function renderLore(){
+  const arr=readLore();
+  document.getElementById('lore-count').textContent=arr.length+" 条";
+  const box=document.getElementById('lore-list');
+  if(arr.length===0){
+    box.innerHTML='<div class="text-center py-10 text-zinc-500 text-xs">还没有世界书条目。点「载入内置」可先看一份样例。</div>';
+    return;
+  }
+  box.innerHTML=arr.map((it,i)=>`
+    <div class="p-3.5 rounded-xl bg-zinc-950/60 border border-zinc-800/70 space-y-2">
+      <div class="flex items-center gap-2">
+        <input class="inp flex-1" value="${esc(it.name||'')}" placeholder="条目名" onchange="editLore(${i},'name',this.value)">
+        <button onclick="delLore(${i})" class="btn btn-d shrink-0">删</button>
+      </div>
+      <input class="inp" value="${esc(it.keys||'')}" placeholder="关键词，逗号分隔" onchange="editLore(${i},'keys',this.value)">
+      <textarea class="inp" rows="4" placeholder="条目内容" onchange="editLore(${i},'content',this.value)">${esc(it.content||'')}</textarea>
+    </div>
+  `).join('');
+}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+function editLore(i,k,v){
+  const arr=readLore();
+  if(!arr[i])return;
+  arr[i][k]=v;
+  writeLore(arr);
+}
+
+function addLore(){
+  const arr=readLore();
+  arr.push({name:"新条目",keys:"",content:""});
+  writeLore(arr);
+  renderLore();
+}
+
+function delLore(i){
+  const arr=readLore();
+  arr.splice(i,1);
+  writeLore(arr);
+  renderLore();
+}
+
+function clearLore(){
+  if(!confirm("确定清空全部世界书条目？"))return;
+  writeLore([]);
+  renderLore();
+  showToast('已清空世界书','info');
+}
+
+function importLoreFile(){document.getElementById('lore-file').click()}
+
+function handleLoreFile(e){
+  const f=e.target.files[0];
+  if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const d=JSON.parse(r.result);
+      const arr=Array.isArray(d)?d:(d.entries||[]);
+      if(!Array.isArray(arr))throw new Error("格式不对");
+      const clean=arr.map(x=>({name:x.name||x.title||"未命名",keys:x.keys||x.keywords||"",content:x.content||x.text||""}));
+      writeLore(clean);
+      renderLore();
+      showToast('已导入 '+clean.length+' 条世界书','success');
+    }catch(err){
+      showToast('导入失败：'+err.message,'error');
+    }
+  };
+  r.readAsText(f);
+  e.target.value="";
+}
+
+function exportLore(){
+  downloadJson("lore.json",readLore());
+}
+
+function loadDefaultLore(){
+  writeLore(DEFAULT_LORE);
+  renderLore();
+  showToast('已载入内置世界书','success');
+}
+
+function readPrompt(){
+  try{
+    const a=JSON.parse(localStorage.getItem(K_PROMPT)||"[]");
+    return Array.isArray(a)?a:[];
+  }catch(e){return []}
+}
+function writePrompt(a){localStorage.setItem(K_PROMPT,JSON.stringify(a))}
+
+function renderPrompt(){
+  const arr=readPrompt();
+  document.getElementById('prompt-count').textContent=arr.length+" 条";
+  const box=document.getElementById('prompt-list');
+  if(arr.length===0){
+    box.innerHTML='<div class="text-center py-10 text-zinc-500 text-xs">还没有口令。点「载入内置」可先看一份样例。</div>';
+    return;
+  }
+  box.innerHTML=arr.map((it,i)=>`
+    <div class="p-3.5 rounded-xl bg-zinc-950/60 border border-zinc-800/70 space-y-2">
+      <div class="flex items-center gap-2">
+        <span class="text-[10px] font-mono text-zinc-600 shrink-0">#${i+1}</span>
+        <input class="inp flex-1" value="${esc(it.name||'')}" placeholder="口令名" onchange="editPrompt(${i},'name',this.value)">
+        <button onclick="movePrompt(${i},-1)" class="btn btn-g shrink-0">↑</button>
+        <button onclick="movePrompt(${i},1)" class="btn btn-g shrink-0">↓</button>
+        <button onclick="delPrompt(${i})" class="btn btn-d shrink-0">删</button>
+      </div>
+      <textarea class="inp" rows="5" placeholder="口令内容" onchange="editPrompt(${i},'content',this.value)">${esc(it.content||'')}</textarea>
+    </div>
+  `).join('');
+}
+
+function editPrompt(i,k,v){
+  const arr=readPrompt();
+  if(!arr[i])return;
+  arr[i][k]=v;
+  writePrompt(arr);
+}
+
+function addPrompt(){
+  const arr=readPrompt();
+  arr.push({name:"新口令",content:""});
+  writePrompt(arr);
+  renderPrompt();
+}
+
+function delPrompt(i){
+  const arr=readPrompt();
+  arr.splice(i,1);
+  writePrompt(arr);
+  renderPrompt();
+}
+
+function movePrompt(i,d){
+  const arr=readPrompt();
+  const j=i+d;
+  if(j<0||j>=arr.length)return;
+  const t=arr[i];arr[i]=arr[j];arr[j]=t;
+  writePrompt(arr);
+  renderPrompt();
+}
+
+function clearPrompt(){
+  if(!confirm("确定清空全部口令？"))return;
+  writePrompt([]);
+  renderPrompt();
+  showToast('已清空口令','info');
+}
+
+function importPromptFile(){document.getElementById('prompt-file').click()}
+
+function handlePromptFile(e){
+  const f=e.target.files[0];
+  if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const txt=r.result;
+      let arr;
+      try{
+        const d=JSON.parse(txt);
+        arr=Array.isArray(d)?d:(d.prompts||[]);
+      }catch(err){
+        arr=[{name:f.name.replace(/\.[^.]+$/,""),content:txt}];
+      }
+      if(!Array.isArray(arr))throw new Error("格式不对");
+      const clean=arr.map(x=>({name:x.name||x.title||"未命名",content:x.content||x.text||""}));
+      writePrompt(clean);
+      renderPrompt();
+      showToast('已导入 '+clean.length+' 条口令','success');
+    }catch(err){
+      showToast('导入失败：'+err.message,'error');
+    }
+  };
+  r.readAsText(f);
+  e.target.value="";
+}
+
+function exportPrompt(){
+  downloadJson("prompts.json",readPrompt());
+}
+
+function loadDefaultPrompt(){
+  writePrompt(DEFAULT_PROMPT);
+  renderPrompt();
+  showToast('已载入内置口令','success');
+}
+
+function readStory(){
+  try{
+    const a=JSON.parse(localStorage.getItem(K_STORY)||"[]");
+    return Array.isArray(a)?a:[];
+  }catch(e){return []}
+}
+function writeStory(a){localStorage.setItem(K_STORY,JSON.stringify(a))}
+
+function renderStory(){
+  const arr=readStory();
+  document.getElementById('story-count').textContent=arr.length+" 条";
+  const box=document.getElementById('story-list');
+  if(arr.length===0){
+    box.innerHTML='<div class="text-center py-10 text-zinc-500 text-xs">还没有文案。点「载入内置」可载入开场与双修样例。</div>';
+    return;
+  }
+  box.innerHTML=arr.map((it,i)=>`
+    <div class="p-3.5 rounded-xl bg-zinc-950/60 border border-zinc-800/70 space-y-2">
+      <div class="flex items-center gap-2">
+        <input class="inp flex-1" value="${esc(it.name||'')}" placeholder="场景名" onchange="editStory(${i},'name',this.value)">
+        <input class="inp w-28 shrink-0" value="${esc(it.tag||'')}" placeholder="标签" onchange="editStory(${i},'tag',this.value)">
+        <button onclick="delStory(${i})" class="btn btn-d shrink-0">删</button>
+      </div>
+      <textarea class="inp" rows="6" placeholder="正文" onchange="editStory(${i},'content',this.value)">${esc(it.content||'')}</textarea>
+    </div>
+  `).join('');
+}
+
+function editStory(i,k,v){
+  const arr=readStory();
+  if(!arr[i])return;
+  arr[i][k]=v;
+  writeStory(arr);
+}
+
+function addStory(){
+  const arr=readStory();
+  arr.push({name:"新文案",tag:"",content:""});
+  writeStory(arr);
+  renderStory();
+}
+
+function delStory(i){
+  const arr=readStory();
+  arr.splice(i,1);
+  writeStory(arr);
+  renderStory();
+}
+
+function exportStory(){
+  downloadJson("story.json",readStory());
+}
+
+function loadDefaultStory(){
+  writeStory(DEFAULT_STORY);
+  renderStory();
+  showToast('已载入内置文案','success');
+}
+
+function renderData(){
+  let char="无";
+  try{
+    const d=JSON.parse(localStorage.getItem(K_CHAR)||"null");
+    if(d&&d.state)char=d.state.name||"未命名";
+  }catch(e){}
+  let saves=0;
+  try{
+    const a=JSON.parse(localStorage.getItem(K_SAVES)||"[]");
+    saves=Array.isArray(a)?a.length:0;
+  }catch(e){}
+  document.getElementById('d-char').textContent=char;
+  document.getElementById('d-saves').textContent=saves;
+  document.getElementById('d-lore').textContent=readLore().length+" 条";
+  document.getElementById('d-prompt').textContent=readPrompt().length+" 条";
+
+  const mapEl=document.getElementById('d-map');
+  if(mapEl){
+    if(typeof MAP_REGIONS!=="undefined"&&typeof SECT_NODES!=="undefined"){
+      const rn=Object.keys(MAP_REGIONS).length;
+      const nn=Object.keys(SECT_NODES).length;
+      mapEl.textContent=rn+" 大地点 / "+nn+" 子地点";
+    }else{
+      mapEl.textContent="未加载地图数据";
+    }
+  }
+
+  const toyEl=document.getElementById('d-toys');
+  if(toyEl){
+    if(typeof SHOP_TOYS!=="undefined"&&SHOP_TOYS.goods){
+      toyEl.textContent=SHOP_TOYS.goods.length+" 件";
+    }else{
+      toyEl.textContent="未加载器物数据";
+    }
+  }
+}
+
+function exportAll(){
+  const pack={
+    version:2,
+    exportedAt:new Date().toISOString(),
+    api:JSON.parse(localStorage.getItem(K_API)||"{}"),
+    char:JSON.parse(localStorage.getItem(K_CHAR)||"null"),
+    saves:JSON.parse(localStorage.getItem(K_SAVES)||"[]"),
+    lore:readLore(),
+    prompt:readPrompt(),
+    story:readStory()
+  };
+  downloadJson("yaowanggu-backup.json",pack);
+}
+
+function importAllFile(){document.getElementById('all-file').click()}
+
+function handleAllFile(e){
+  const f=e.target.files[0];
+  if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const d=JSON.parse(r.result);
+      if(d.api)localStorage.setItem(K_API,JSON.stringify(d.api));
+      if(d.char)localStorage.setItem(K_CHAR,JSON.stringify(d.char));
+      if(d.saves)localStorage.setItem(K_SAVES,JSON.stringify(d.saves));
+      if(d.lore)writeLore(d.lore);
+      if(d.prompt)writePrompt(d.prompt);
+      if(d.story)writeStory(d.story);
+      loadApiToForm();
+      renderLore();
+      renderPrompt();
+      renderStory();
+      renderData();
+      showToast('数据已导入','success');
+    }catch(err){
+      showToast('导入失败：'+err.message,'error');
+    }
+  };
+  r.readAsText(f);
+  e.target.value="";
+}
+
+function wipeAll(){
+  if(!confirm("将清空角色、存档、世界书、口令、文案与接口配置。确定？"))return;
+  [K_API,K_CHAR,K_SAVES,K_LORE,K_PROMPT,K_STORY].forEach(k=>localStorage.removeItem(k));
+  loadApiToForm();
+  renderLore();
+  renderPrompt();
+  renderStory();
+  renderData();
+  showToast('已清空全部数据','info');
+}
+
+function downloadJson(name,obj){
+  const blob=new Blob([JSON.stringify(obj,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  showToast('已导出 '+name,'success');
+}
+
+function showToast(message,type='info'){
+  const c=document.getElementById('toast-container');
+  const t=document.createElement('div');
+  const styles={
+    success:'bg-emerald-950/90 border-emerald-500/40 text-emerald-200',
+    error:'bg-rose-950/90 border-rose-500/40 text-rose-200',
+    warning:'bg-amber-950/90 border-amber-500/40 text-amber-200',
+    info:'bg-zinc-900/95 border-violet-500/40 text-zinc-200'
+  };
+  const icons={success:'check-circle-2',error:'alert-circle',warning:'alert-triangle',info:'sparkles'};
+  t.className=`pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border backdrop-blur-md shadow-xl text-xs font-medium transition-all duration-300 ${styles[type]||styles.info}`;
+  t.innerHTML=`<i data-lucide="${icons[type]||'info'}" class="w-4 h-4 shrink-0"></i><span class="leading-snug">${message}</span>`;
+  c.appendChild(t);
+  lucide.createIcons();
+  setTimeout(()=>{t.classList.add('opacity-0','-translate-y-2');setTimeout(()=>t.remove(),300)},3200);
+}
+</script>
+
+<script src="lore-data.js"></script>
+<script src="prompt-data.js"></script>
+<script src="story-data.js"></script>
+<script src="data-sect.js"></script>
+<script src="data-toys.js"></script>
+<script>
+function loadDefaults(){
+  if(typeof DEFAULT_LORE!=="undefined"&&readLore().length===0)writeLore(DEFAULT_LORE);
+  if(typeof DEFAULT_PROMPT!=="undefined"&&readPrompt().length===0)writePrompt(DEFAULT_PROMPT);
+  if(typeof DEFAULT_STORY!=="undefined"&&readStory().length===0)writeStory(DEFAULT_STORY);
+  renderLore();renderPrompt();renderStory();renderData();
+}
+window.addEventListener('load',loadDefaults);
+</script>
+</body>
+</html>

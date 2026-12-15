@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#09090b">
+<title>角色创建 · 药王谷</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+tailwind.config={darkMode:'class',theme:{extend:{
+  fontFamily:{sans:['"Noto Sans SC"','Inter','system-ui','sans-serif'],mono:['"JetBrains Mono"','monospace']},
+  colors:{obsidian:'#09090b',surface:'#111116',card:'#16161e',line:'#272734',accent:'#8b5cf6',accentGlow:'#a78bfa'}
+}}}
+</script>
+<style>
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:#09090b}
+::-webkit-scrollbar-thumb{background:#272734;border-radius:9999px}
+.glass-panel{background:rgba(22,22,30,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.08)}
+.glow-border{box-shadow:0 0 25px -5px rgba(139,92,246,.18)}
+.rail-item{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:10px;cursor:pointer;color:#71717a;font-size:12px;border:1px solid transparent;transition:.15s}
+.rail-item:hover{background:#18181b;color:#d4d4d8}
+.rail-item.on{background:rgba(139,92,246,.12);color:#c4b5fd;border-color:rgba(139,92,246,.3)}
+.pane{display:none}
+.pane.on{display:block}
+.opt-row{display:flex;align-items:flex-start;gap:10px;padding:12px;border-radius:12px;border:1px solid #27272a;background:#131316;cursor:pointer;transition:.15s}
+.opt-row:hover{background:#18181b}
+.opt-row.on{background:rgba(139,92,246,.1);border-color:rgba(139,92,246,.45)}
+.opt-dot{flex:0 0 auto;width:14px;height:14px;border-radius:50%;border:1px solid #3f3f46;margin-top:2px;position:relative}
+.opt-row.on .opt-dot{border-color:#a78bfa}
+.opt-row.on .opt-dot::after{content:"";position:absolute;inset:2px;border-radius:50%;background:#a78bfa}
+.pick{background:#131316;border:1px solid #27272a;border-radius:12px;padding:10px 8px;cursor:pointer;text-align:center;transition:.15s;position:relative}
+.pick:hover{background:#18181b}
+.pick.on{border-color:rgba(139,92,246,.5);background:rgba(139,92,246,.1)}
+.pick .pk-sw{height:24px;border-radius:6px;margin-bottom:6px;border:1px solid #00000055}
+.pick .pk-tick{position:absolute;top:4px;right:6px;font-size:9px;color:#a78bfa;display:none}
+.pick.on .pk-tick{display:block}
+.sens-track{position:relative;height:16px;border-radius:6px;background:#1c1c22;overflow:hidden;cursor:pointer}
+.sens-fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#4c1d95,#7c3aed,#c026d3);transition:width .2s}
+</style>
+</head>
+<body class="bg-[#09090b] text-zinc-100 font-sans antialiased min-h-screen selection:bg-violet-500/30 selection:text-violet-200 overflow-x-hidden">
+
+<div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+  <div class="absolute -top-32 -left-32 w-96 h-96 bg-violet-600/15 rounded-full blur-[120px]"></div>
+  <div class="absolute top-1/2 -right-32 w-96 h-96 bg-indigo-600/10 rounded-full blur-[130px]"></div>
+</div>
+
+<div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+<header class="sticky top-0 z-30 border-b border-zinc-800/80 bg-[#09090b]/80 backdrop-blur-xl">
+  <div class="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <button onclick="backHome()" class="w-9 h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-white transition">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+      </button>
+      <div>
+        <h1 class="font-bold text-base tracking-tight text-white">角色创建</h1>
+        <p class="text-[11px] text-zinc-400">护鼎登记 · 药王谷外门</p>
+      </div>
+    </div>
+    <span id="step-badge" class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400">1 / 6</span>
+  </div>
+</header>
+
+<main class="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 py-6 pb-28">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <div class="lg:col-span-3">
+      <div class="glass-panel rounded-2xl p-3 space-y-1.5 sticky top-20">
+        <div class="rail-item on" data-pane="name" onclick="switchPane('name')">
+          <i data-lucide="user" class="w-4 h-4"></i><span>姓名</span>
+        </div>
+        <div class="rail-item" data-pane="sex" onclick="switchPane('sex')">
+          <i data-lucide="venus-and-mars" class="w-4 h-4"></i><span>性别</span>
+        </div>
+        <div class="rail-item" data-pane="hair" onclick="switchPane('hair')">
+          <i data-lucide="scissors" class="w-4 h-4"></i><span>发型</span>
+        </div>
+        <div class="rail-item" data-pane="eye" onclick="switchPane('eye')">
+          <i data-lucide="eye" class="w-4 h-4"></i><span>瞳色</span>
+        </div>
+        <div class="rail-item" data-pane="body" onclick="switchPane('body')">
+          <i data-lucide="person-standing" class="w-4 h-4"></i><span>身形</span>
+        </div>
+        <div class="rail-item" data-pane="sens" onclick="switchPane('sens')">
+          <i data-lucide="flame" class="w-4 h-4"></i><span>敏感</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="lg:col-span-9">
+      <div class="glass-panel rounded-2xl p-5 sm:p-6 glow-border">
+
+        <div class="pane on" data-pane="name">
+          <h2 class="text-sm font-semibold text-violet-300 mb-1">姓 名</h2>
+          <p class="text-[11px] text-zinc-500 mb-4">护鼎令上要写的名字。入谷之后，执事按这个名字记帐。正文里所有指向主控的称谓，都用这个名字。</p>
+          <input type="text" id="csName" value="姜沅" maxlength="12" placeholder="输入姓名"
+            class="w-full px-4 py-3 rounded-xl bg-zinc-950/80 border border-zinc-800 focus:border-violet-500 focus:outline-none text-sm text-zinc-100 placeholder-zinc-600 transition">
+          <p class="text-[10px] text-zinc-600 mt-2">默认姜沅。可改，改后正文与面板同步。</p>
+        </div>
+
+        <div class="pane" data-pane="sex">
+          <h2 class="text-sm font-semibold text-violet-300 mb-1">性 别</h2>
+          <p class="text-[11px] text-zinc-500 mb-4">体质判定按验脉结果定级，与性别无关；但承载通道只有一条。</p>
+          <div id="csSexList" class="space-y-2.5">
+            <div class="opt-row on" data-sex="male" onclick="pickSex(this)">
+              <div class="opt-dot"></div>
+              <div>
+                <div class="text-sm text-zinc-100">男性（后穴含子宫）</div>
+                <div class="text-[11px] text-zinc-500 mt-0.5">后穴为唯一通道，子宫位于后穴最深处。可怀灵植种子，可承丹。</div>
+              </div>
+            </div>
+            <div class="opt-row" data-sex="female" onclick="pickSex(this)">
+              <div class="opt-dot"></div>
+              <div>
+                <div class="text-sm text-zinc-100">女性</div>
+                <div class="text-[11px] text-zinc-500 mt-0.5">承载与双修规则同前，外观描写按女性处理。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pane" data-pane="hair">
+          <h2 class="text-sm font-semibold text-violet-300 mb-1">发 型</h2>
+          <p class="text-[11px] text-zinc-500 mb-4">十二种。点一下即选，选中项右上角打勾。</p>
+          <div id="csHairGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <div class="pane" data-pane="eye">
+          <h2 class="text-sm font-semibold text-violet-300 mb-1">瞳 色</h2>
+          <p class="text-[11px] text-zinc-500 mb-4">十二种。部分瞳色在特定场景会有额外描写。</p>
+          <div id="csEyeGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <div class="pane" data-pane="body">
+          <h2 class="text-sm font-semibold text-violet-300 mb-1">身 形</h2>
+          <p class="text-[11px] text-zinc-500 mb-4">十种。影响外观描写与部分动作的可行性，不改数值。</p>
+          <div id="csBodyGrid" class="grid grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <div class="pane" data-pane="sens">
+          <h2 class="text-sm font-semibold text-violet-300 mb-1">敏 感 度</h2>
+          <p class="text-[11px] text-zinc-500 mb-4">八部位，各 0—100。点滑条任意位置设定初值，入谷后按此结算。</p>
+          <div class="flex gap-2 mb-4">
+            <button onclick="setAllSens(0)" class="flex-1 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[11px] text-zinc-400 transition">全部归零</button>
+            <button onclick="setAllSens(50)" class="flex-1 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[11px] text-zinc-400 transition">全部五十</button>
+            <button onclick="setAllSens(100)" class="flex-1 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[11px] text-zinc-400 transition">全部满值</button>
+          </div>
+          <div id="csSensList" class="space-y-2.5"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="fixed bottom-0 left-0 right-0 z-30 border-t border-zinc-800/80 bg-[#09090b]/90 backdrop-blur-xl">
+  <div class="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 flex items-center gap-3">
+    <div id="csSum" class="flex-1 flex flex-wrap gap-1.5 overflow-hidden"></div>
+    <button onclick="randomAll()" class="px-3.5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs text-zinc-400 transition shrink-0">随机</button>
+    <button onclick="saveAndBack()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white text-sm font-semibold shadow-lg shadow-violet-600/25 transition shrink-0">保存并进入</button>
+  </div>
+</div>
+
+<script>
+const CS_KEY="ywg_char";
+const HAIRS=[
+{k:"silver_long",n:"银白长发",c:"#d8d8e0",d:"及腰，发尾微卷"},
+{k:"ink_long",n:"墨黑长发",c:"#1a1a20",d:"及腰，直顺"},
+{k:"green_long",n:"墨绿长发",c:"#1e3a2a",d:"过肩，微乱"},
+{k:"ash_short",n:"灰白短发",c:"#a8a8b0",d:"齐颈，碎剪"},
+{k:"crimson_braid",n:"赤红长辫",c:"#8a2434",d:"单辫垂背"},
+{k:"moon_half",n:"月白半束",c:"#e8e4dc",d:"上束下散"},
+{k:"black_pony",n:"乌黑马尾",c:"#14141a",d:"高束，尾过肩"},
+{k:"gold_curl",n:"浅金卷发",c:"#c8a05a",d:"蓬松，及肩"},
+{k:"blue_short",n:"青蓝短发",c:"#2a4a5a",d:"短，露出后颈"},
+{k:"white_bun",n:"雪白盘髻",c:"#f0f0f4",d:"盘起，插木簪"},
+{k:"violet_wave",n:"紫黑波浪",c:"#3a2a44",d:"大波浪，及腰"},
+{k:"brown_tie",n:"栗棕束发",c:"#5a3a24",d:"低束，发丝散落"}
+];
+const EYES=[
+{k:"vermilion",n:"朱红",c:"#a83a4a",d:"血玉色，光下泛暗"},
+{k:"ink_black",n:"墨黑",c:"#14141a",d:"深不见底"},
+{k:"jade_green",n:"碧绿",c:"#3a8a5a",d:"草木色，近灵植时更亮"},
+{k:"ice_blue",n:"冰蓝",c:"#5a9ab8",d:"浅淡，像结了霜"},
+{k:"amber",n:"琥珀",c:"#c8a05a",d:"暖黄，透光"},
+{k:"violet",n:"紫罗兰",c:"#7a4a8a",d:"偏冷，边缘发暗"},
+{k:"silver_grey",n:"银灰",c:"#a8a8b0",d:"淡，几乎无彩"},
+{k:"gold",n:"赤金",c:"#d8b040",d:"亮，像有火在里面"},
+{k:"moon_white",n:"月白",c:"#e0e0e8",d:"极浅，几乎透明"},
+{k:"deep_brown",n:"深棕",c:"#4a3020",d:"温，近土色"},
+{k:"teal",n:"青碧",c:"#2a7a7a",d:"水色，偏冷"},
+{k:"blood",n:"暗血",c:"#6a1a24",d:"深红，压得低"}
+];
+const BODIES=[
+{k:"thin",n:"清瘦",c:"#8a8580",d:"骨相明显，腰细，肩窄"},
+{k:"slender",n:"修长",c:"#9a9590",d:"高，四肢长，线条利落"},
+{k:"soft",n:"柔润",c:"#b8a8a0",d:"肉感匀，不显骨"},
+{k:"lean",n:"精瘦",c:"#7a7a70",d:"薄肌，腹线清楚"},
+{k:"round",n:"丰腴",c:"#c0a898",d:"腰臀有肉，软"},
+{k:"tall_broad",n:"高壮",c:"#6a6a62",d:"肩宽，骨架大"},
+{k:"petite",n:"娇小",c:"#c8b8b0",d:"矮，手脚小"},
+{k:"balanced",n:"匀称",c:"#9a9a92",d:"比例正，无偏"},
+{k:"frail",n:"病弱",c:"#a8a8a8",d:"瘦，肤色白，易疲"},
+{k:"athletic",n:"劲健",c:"#5a6a5a",d:"肌肉紧实，动作快"}
+];
+const SENS=[
+["hou","后穴（肛口与外括约肌）",3],
+["rectum","直肠内壁（含前列腺）",3],
+["colon","S状结肠弯",2],
+["cervix","子宫颈",2],
+["womb","子宫内壁",2],
+["nipple","乳头与乳晕",2],
+["mouth","口腔",2],
+["aux","耳后腰窝腿内侧",1]
+];
+const SENS_LV=[
+{lv:1,name:"未启",min:0,max:10,bonus:0},
+{lv:2,name:"初觉",min:11,max:20,bonus:2},
+{lv:3,name:"微知",min:21,max:30,bonus:4},
+{lv:4,name:"知形",min:31,max:40,bonus:6},
+{lv:5,name:"随动",min:41,max:50,bonus:8},
+{lv:6,name:"应合",min:51,max:60,bonus:10},
+{lv:7,name:"难持",min:61,max:70,bonus:12},
+{lv:8,name:"临界",min:71,max:80,bonus:15},
+{lv:9,name:"极处",min:81,max:90,bonus:18},
+{lv:10,name:"满盈",min:91,max:100,bonus:22}
+];
+const PANES=["name","sex","hair","eye","body","sens"];
+
+let csState={name:"姜沅",sex:"male",hair:"silver_long",eye:"vermilion",body:"thin"};
+let csSens={hou:0,rectum:0,colon:0,cervix:0,womb:0,nipple:0,mouth:0,aux:0};
+
+window.addEventListener('DOMContentLoaded',()=>{
+  lucide.createIcons();
+  loadChar();
+  buildGrid("csHairGrid",HAIRS,"hair");
+  buildGrid("csEyeGrid",EYES,"eye");
+  buildGrid("csBodyGrid",BODIES,"body");
+  buildSens();
+  document.getElementById('csName').value=csState.name||"姜沅";
+  document.getElementById('csName').addEventListener('input',function(){
+    csState.name=this.value.trim();
+    renderSum();
+  });
+  document.querySelectorAll('#csSexList .opt-row').forEach(el=>{
+    el.classList.toggle('on',el.getAttribute('data-sex')===csState.sex);
+  });
+  switchPane("name");
+  renderSum();
+});
+
+function sensLevelOf(v){
+  for(let i=SENS_LV.length-1;i>=0;i--){
+    if(v>=SENS_LV[i].min&&v<=SENS_LV[i].max)return SENS_LV[i];
+  }
+  return SENS_LV[0];
+}
+
+function loadChar(){
+  try{
+    const raw=localStorage.getItem(CS_KEY);
+    if(!raw)return;
+    const d=JSON.parse(raw);
+    if(d&&d.state)Object.keys(d.state).forEach(k=>{csState[k]=d.state[k]});
+    if(d&&d.sens)Object.keys(d.sens).forEach(k=>{csSens[k]=Number(d.sens[k])||0});
+  }catch(e){}
+}
+
+function switchPane(key){
+  const idx=PANES.indexOf(key);
+  document.querySelectorAll('.rail-item').forEach(el=>{
+    el.classList.toggle('on',el.getAttribute('data-pane')===key);
+  });
+  document.querySelectorAll('.pane').forEach(el=>{
+    el.classList.toggle('on',el.getAttribute('data-pane')===key);
+  });
+  document.getElementById('step-badge').textContent=(idx+1)+" / "+PANES.length;
+}
+
+function buildGrid(elId,arr,key){
+  const el=document.getElementById(elId);
+  el.innerHTML="";
+  arr.forEach(it=>{
+    const d=document.createElement('div');
+    d.className="pick"+(csState[key]===it.k?" on":"");
+    d.innerHTML=`<div class="pk-tick">✓</div>
+      <div class="pk-sw" style="background:${it.c}"></div>
+      <div class="text-[11px] text-zinc-200 leading-tight">${it.n}</div>
+      <div class="text-[9px] text-zinc-500 mt-0.5 leading-tight">${it.d}</div>`;
+    d.onclick=()=>{
+      csState[key]=it.k;
+      buildGrid(elId,arr,key);
+      renderSum();
+    };
+    el.appendChild(d);
+  });
+}
+
+function pickSex(el){
+  document.querySelectorAll('#csSexList .opt-row').forEach(x=>x.classList.remove('on'));
+  el.classList.add('on');
+  csState.sex=el.getAttribute('data-sex');
+  renderSum();
+}
+
+function buildSens(){
+  const el=document.getElementById('csSensList');
+  el.innerHTML="";
+  SENS.forEach(sp=>{
+    const key=sp[0],nm=sp[1],step=sp[2];
+    const v=csSens[key]||0;
+    const lv=sensLevelOf(v);
+    const card=document.createElement('div');
+    card.className="p-3.5 rounded-xl bg-zinc-950/60 border border-zinc-800/70";
+    card.innerHTML=`
+      <div class="flex items-center justify-between mb-1">
+        <span class="text-xs font-medium text-zinc-200">${nm}</span>
+        <span class="text-[11px] font-mono text-pink-400" id="sv-${key}">${v} / 100</span>
+      </div>
+      <div class="text-[10px] text-zinc-500 mb-2">每次 +${step}　单场上限 +${step*3}　封顶 100</div>
+      <div class="sens-track" data-key="${key}">
+        <div class="sens-fill" id="sf-${key}" style="width:${v}%"></div>
+      </div>
+      <div class="flex justify-between text-[9px] text-zinc-600 font-mono mt-1">
+        <span>0</span><span>25</span><span>50</span><span>75</span><span>100</span>
+      </div>
+      <div class="text-[10px] text-zinc-500 mt-1" id="sl-${key}">等级 <b class="text-amber-400">Lv.${lv.lv} ${lv.name}</b>　熟练加成 +${lv.bonus}%</div>`;
+    el.appendChild(card);
+
+    const track=card.querySelector('.sens-track');
+    const setFrom=(e)=>{
+      const rect=track.getBoundingClientRect();
+      const cx=(e.touches&&e.touches[0]?e.touches[0].clientX:e.clientX);
+      const pct=Math.max(0,Math.min(1,(cx-rect.left)/rect.width));
+      csSens[key]=Math.round(pct*100);
+      updateSensCard(key);
+      renderSum();
+    };
+    track.addEventListener('click',setFrom);
+    track.addEventListener('touchstart',e=>{e.preventDefault();setFrom(e)},{passive:false});
+    track.addEventListener('touchmove',e=>{e.preventDefault();setFrom(e)},{passive:false});
+  });
+}
+
+function updateSensCard(key){
+  const v=csSens[key]||0;
+  const lv=sensLevelOf(v);
+  const fill=document.getElementById('sf-'+key);
+  const val=document.getElementById('sv-'+key);
+  const lvEl=document.getElementById('sl-'+key);
+  if(fill)fill.style.width=v+"%";
+  if(val)val.textContent=v+" / 100";
+  if(lvEl)lvEl.innerHTML=`等级 <b class="text-amber-400">Lv.${lv.lv} ${lv.name}</b>　熟练加成 +${lv.bonus}%`;
+}
+
+function setAllSens(v){
+  SENS.forEach(sp=>{
+    csSens[sp[0]]=v;
+    updateSensCard(sp[0]);
+  });
+  renderSum();
+}
+
+function randomAll(){
+  csState.hair=HAIRS[Math.floor(Math.random()*HAIRS.length)].k;
+  csState.eye=EYES[Math.floor(Math.random()*EYES.length)].k;
+  csState.body=BODIES[Math.floor(Math.random()*BODIES.length)].k;
+  buildGrid("csHairGrid",HAIRS,"hair");
+  buildGrid("csEyeGrid",EYES,"eye");
+  buildGrid("csBodyGrid",BODIES,"body");
+  SENS.forEach(sp=>{
+    csSens[sp[0]]=Math.floor(Math.random()*41);
+    updateSensCard(sp[0]);
+  });
+  renderSum();
+  showToast('已随机生成一组外观与敏感初值','info');
+}
+
+function renderSum(){
+  const h=HAIRS.find(x=>x.k===csState.hair)||HAIRS[0];
+  const e=EYES.find(x=>x.k===csState.eye)||EYES[0];
+  const b=BODIES.find(x=>x.k===csState.body)||BODIES[0];
+  let sum=0;
+  SENS.forEach(sp=>{sum+=Number(csSens[sp[0]])||0});
+  document.getElementById('csSum').innerHTML=`
+    <span class="text-[10px] px-2 py-1 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400 font-mono whitespace-nowrap">名 <b class="text-zinc-200">${csState.name||"未命名"}</b></span>
+    <span class="text-[10px] px-2 py-1 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400 font-mono whitespace-nowrap">性 <b class="text-zinc-200">${csState.sex==="male"?"男":"女"}</b></span>
+    <span class="text-[10px] px-2 py-1 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400 font-mono whitespace-nowrap">发 <b class="text-zinc-200">${h.n}</b></span>
+    <span class="text-[10px] px-2 py-1 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400 font-mono whitespace-nowrap">瞳 <b class="text-zinc-200">${e.n}</b></span>
+    <span class="text-[10px] px-2 py-1 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400 font-mono whitespace-nowrap">形 <b class="text-zinc-200">${b.n}</b></span>
+    <span class="text-[10px] px-2 py-1 rounded-md bg-violet-500/15 border border-violet-500/30 text-violet-300 font-mono whitespace-nowrap">感 <b>${sum}/800</b></span>`;
+}
+
+function saveAndBack(){
+  try{
+    const name=csState.name||"姜沅";
+    localStorage.setItem(CS_KEY,JSON.stringify({state:csState,sens:csSens,saved:true}));
+    showToast('角色档案已保存，正在进入洞府…','success');
+    setTimeout(()=>{location.href='game.html'},500);
+  }catch(e){
+    showToast('保存失败：浏览器存储不可用','error');
+  }
+}
+
+function backHome(){
+  location.href='index.html';
+}
+
+function showToast(message,type='info'){
+  const container=document.getElementById('toast-container');
+  const toast=document.createElement('div');
+  const styles={
+    success:'bg-emerald-950/90 border-emerald-500/40 text-emerald-200',
+    error:'bg-rose-950/90 border-rose-500/40 text-rose-200',
+    warning:'bg-amber-950/90 border-amber-500/40 text-amber-200',
+    info:'bg-zinc-900/95 border-violet-500/40 text-zinc-200'
+  };
+  const icons={success:'check-circle-2',error:'alert-circle',warning:'alert-triangle',info:'sparkles'};
+  toast.className=`pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border backdrop-blur-md shadow-xl text-xs font-medium transition-all duration-300 ${styles[type]||styles.info}`;
+  toast.innerHTML=`<i data-lucide="${icons[type]||'info'}" class="w-4 h-4 shrink-0"></i><span class="leading-snug">${message}</span>`;
+  container.appendChild(toast);
+  lucide.createIcons();
+  setTimeout(()=>{toast.classList.add('opacity-0','-translate-y-2');setTimeout(()=>toast.remove(),300)},3200);
+}
+</script>
+</body>
+</html>
